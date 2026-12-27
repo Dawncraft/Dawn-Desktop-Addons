@@ -39,7 +39,5 @@ jobs:
 
       - name: Run unit tests and build
         run: |
-          mkdir -p framework/libs
-          cp -a keystore/libs/. framework/libs/
-          chmod +x gradlew
+          cp -a keystore/libs framework/
           ./gradlew testDebugUnitTest assembleDebug

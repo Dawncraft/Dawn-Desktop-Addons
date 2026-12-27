@@ -34,9 +34,7 @@ jobs:
 
       - name: Run unit tests and build release APK
         run: |
-          mkdir -p framework/libs
-          cp -a keystore/libs/. framework/libs/
-          chmod +x gradlew
+          cp -a keystore/libs framework/
           ./gradlew testDebugUnitTest assembleRelease
 
       - name: Sign release APK

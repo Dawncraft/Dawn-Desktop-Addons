@@ -7,10 +7,10 @@
 <p align="center">Interactive live wallpapers, app widgets, and quick settings tiles for Android</p>
 
 <p align="center">
-  <a href="./app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-7.0%2B-2E9260?logo=android&amp;logoColor=white&amp;style=for-the-badge" height="24" alt="Android 7.0+"></a>
-  <a href="./gradle/libs.versions.toml"><img src="https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&amp;logoColor=white&amp;style=for-the-badge" height="24" alt="Kotlin 2.5.0"></a>
-  <a href="./app/src/main/java/io/github/dawncraft/desktopaddons/ui"><img src="https://img.shields.io/badge/Jetpack-Compose-4285F4?logo=jetpackcompose&amp;logoColor=white&amp;style=for-the-badge" height="24" alt="Jetpack Compose"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-2563B8?style=for-the-badge" height="24" alt="GPLv3"></a>
+  <img src="https://img.shields.io/badge/Android-7.0%2B-2E9260?logo=android&amp;logoColor=white&amp;style=for-the-badge" height="24" alt="Android 7.0+">
+  <img src="https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&amp;logoColor=white&amp;style=for-the-badge" height="24" alt="Kotlin 2.5.0">
+  <img src="https://img.shields.io/badge/Jetpack-Compose-4285F4?logo=jetpackcompose&amp;logoColor=white&amp;style=for-the-badge" height="24" alt="Jetpack Compose">
+  <img src="https://img.shields.io/badge/License-GPLv3-2563B8?style=for-the-badge" height="24" alt="GPLv3">
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@ Build the debug APK from the project root.
 
 ```sh
 # Linux / macOS
-sh gradlew :app:assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 ```powershell
