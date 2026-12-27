@@ -3,192 +3,288 @@
     <string name="app_name">Desktop Addons</string>
     <string name="app_author">Maintained by Dawncraft Studio</string>
 
+    <string name="tab_widgets">Widgets</string>
+    <string name="tab_wallpaper">Wallpaper</string>
+    <string name="tab_settings">Settings</string>
+
     <string name="activity_settings">Settings</string>
-    <string name="developer_say">Developer want to say</string>
-    <string name="developer_say_what">受Android限制, 应用需要在启动一次后才能开启后台服务, 所以被迫需要一个界面, 不过你也可以在这里调整一些设置</string>
-    <!-- 请原谅我的中式英语(笑 -->
-    <string name="check_shizuku">Shizuku support</string>
-    <string name="shizuku_not_support">Shizuku only support Android 6.0 and above</string>
-    <string name="shizuku_not_found">You need install Shizuku or Sui if root to make some functions work</string>
-    <string name="shizuku_no_permission">Shizuku: %d, Click to grant permissions</string>
-    <string name="shizuku_has_permission">Shizuku: %d, permissions are granted</string>
-    <string name="request_permission_successfully">You have allowed all permissions, thank you!</string>
-    <string name="keep_alive">Keep alive</string>
-    <string name="keep_alive_summary">Launch a foreground service to keep APP running (May increase power consumption)</string>
+    <string name="privilege_provider">Authorization mode</string>
+    <string name="privilege_provider_none">None</string>
+    <string name="privilege_provider_shizuku">Shizuku</string>
+    <string name="privilege_provider_root">Root</string>
+    <string name="privilege_provider_system">System</string>
+    <string name="request_privilege">Request access</string>
+    <string name="shizuku_not_found">Shizuku is not running</string>
+    <string name="shizuku_has_permission">Shizuku v%d</string>
+    <string name="root_has_permission">Root access granted</string>
+    <string name="system_has_permission">System privileges available</string>
+    <string name="root_request_failed">Failed to get Root permission</string>
+    <string name="request_permission_successfully">Permission granted</string>
+    <string name="keep_alive">Keep app alive</string>
+    <string name="keep_alive_summary">Keep the app running in the background</string>
+    <string name="keep_alive_foreground">Running via a foreground service</string>
+    <string name="keep_alive_shizuku">Running via Shizuku</string>
+    <string name="keep_alive_root">Running via Root</string>
+    <string name="keep_alive_system">Running with system privileges</string>
+    <string name="keep_alive_waiting">Waiting for privileged access</string>
+    <string name="keep_alive_unsupported">This keep-alive method is unavailable on this system</string>
+    <string name="keep_alive_foreground_failed">Couldn\'t start the foreground service</string>
     <string name="foreground_channel_name">Foreground notification</string>
     <string name="is_running">Desktop Addons is running...</string>
     <string name="hide_app_icon">Hide app icon</string>
-    <string name="hide_app_icon_summary">Invalid above Android 10, you can open this from app setting or ADB after hiding</string>
-    <string name="settings_wallpaper">Live wallpaper</string>
-    <string name="wallpaper_list">Wallpaper list</string>
-    <string name="wallpaper_list_summary">View your wallpapers</string>
-    <string name="settings_app_widget">APP widget</string>
-    <string name="sentence_list">Submit your sentences</string>
-    <string name="sentence_list_summary">Submit your sentences to Dawncraft server (Login needed)</string>
-    <string name="ncp_data_source">Set data source for NCP widget (Only affect website)</string>
-    <string-array name="ncp_data_sources">
-        <item>Tencent News</item>
-        <item>DXY·DX Doctor</item>
-        <item>Baidu</item>
-        <item>Sogou</item>
-        <item>Sina Weibo</item>
-        <item>Zhihu</item>
-        <item>Gaode Map</item>
-        <item>People</item>
-        <item>Netease News</item>
-        <item>Ifeng</item>
-        <item>Toutiao</item>
-        <item>Ali health</item>
-        <item>UC</item>
-        <item>GitHub</item>
-    </string-array>
-    <string name="ncp_update_interval">Set refresh interval for NCP widget</string>
-    <string name="ncp_update_interval_unit">%d Minute(s)</string>
-    <string name="ncp_update_interval_manual">Refresh manually</string>
-    <string name="ncp_update_interval_edit_message">Will not update if not connect to network or low battery</string>
-    <string name="ncp_update_interval_edit_hint">Minute, 0 is refreshing manually</string>
-    <string name="settings_notification">Notification widget</string>
-    <string name="notification_policy_access_permission">Open notification policy access settings</string>
-    <string name="no_notification_policy_access_permission">Have no permission, click to open settings</string>
-    <string name="has_notification_policy_access_permission">Have permission</string>
-    <string name="enable_zen_mode_switch">Enable zen mode switch</string>
-    <string name="enable_zen_mode_switch_summary">Will be applied immediately</string>
-    <string name="settings_quick_setting">Quick setting tiles</string>
-    <string name="fifthg_switch">Enable 5G switch</string>
-    <string name="fifthg_switch_summary">No need if there is the same tile in your system, only support XiaoMi and Huawei (Huawei need Shizuku)</string>
-    <string name="dev_tiles_switch">Enable debug layout</string>
-    <string name="dev_tiles_switch_summary">If you can access Quick setting developer tile in development settings, don\'t use this (need Shizuku)</string>
-    <string name="settings_user">Dawncraft user</string>
-    <string name="user_not_log_in">Not log in</string>
-    <string name="user_log_in_summary">Log in to sync settings and submit your sentences</string>
-    <string name="user_logout">Click to log out</string>
-    <string name="user_logout_confirm">Are you sure to log out?</string>
+
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_home_widgets">Home screen widgets</string>
+    <string name="settings_lock_screen_widgets">Lock screen widgets</string>
+    <string name="settings_quick_tiles">Quick Settings tiles</string>
+    <string name="settings_environment">Environment</string>
+    <string name="theme_style">Theme</string>
+    <string name="theme_style_miui">MIUI</string>
+    <string name="theme_style_material">Material</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="dark_mode_system">System</string>
+    <string name="dark_mode_light">Light</string>
+    <string name="dark_mode_dark">Dark</string>
+    <string name="liquid_glass">Liquid Glass</string>
+    <string name="monet_color">Monet dynamic color</string>
+    <string name="nav_bar_style">Navigation bar</string>
+    <string name="nav_bar_floating">Floating pill</string>
+    <string name="nav_bar_classic">Classic bottom</string>
+
+    <string name="notification_policy_access_permission">Do Not Disturb access</string>
+    <string name="no_notification_policy_access_permission">Not granted</string>
+    <string name="has_notification_policy_access_permission">Granted</string>
+    <string name="enable_zen_mode_switch">Do Not Disturb switch</string>
+    <string name="no_notification_permission">Allow notifications in system settings first</string>
+
+    <string name="fifthg_switch">5G tile</string>
+    <string name="dev_tiles_switch">Layout bounds tile</string>
+
+    <string name="settings_user">Account</string>
+    <string name="user_not_log_in">Not logged in</string>
+    <string name="user_log_in_summary">Tap to log in</string>
+    <string name="user_logout">Tap to log out</string>
+    <string name="user_logout_confirm">Log out of current account?</string>
+
     <string name="settings_about">About</string>
-    <string name="check_update">Click to check update</string>
-    <string name="get_update">Click to get update</string>
-    <string name="version">Version: %s</string>
-    <string name="checking_update">Checking update</string>
-    <string name="update_error">Can\'t find update, please check network</string>
+    <string name="check_update">Update</string>
+    <string name="get_update">New update</string>
+    <string name="version">v%s</string>
+    <string name="checking_update">Checking...</string>
+    <string name="update_error">Check failed</string>
     <string name="no_update">Up to date</string>
-    <string name="has_update">Found update: %s</string>
-    <string name="notify_update">There is a new version of this APP</string>
+    <string name="has_update">v%s</string>
+    <string name="notify_update">New version available</string>
     <string name="update_dialog_time">Release time: %s</string>
     <string name="update_dialog_size">Size: %s</string>
-    <string name="update_dialog_message">Change log:</string>
+    <string name="update_dialog_message">Changelog:</string>
     <string name="update_dialog_ignore">Ignore</string>
-    <string name="update_dialog_download">Go to download</string>
-    <string name="visit_github">Visit GitHub</string>
-    <string name="visit_github_summary">Come to see our GitHub</string>
-    <string name="library_licenses">Third library licenses</string>
-    <string name="library_licenses_summary">Click to view</string>
+    <string name="update_dialog_download">Download</string>
+    <string name="visit_github">GitHub</string>
+    <string name="library_licenses">Licenses</string>
 
-    <string name="activity_wallpaper">Wallpaper settings</string>
-    <string name="fragment_wallpaper_editor">Edit wallpaper</string>
+    <string name="activity_wallpaper">Wallpaper</string>
+    <string name="fragment_wallpaper_editor">Scene Editor</string>
+    <string name="wallpaper_apply">Set wallpaper</string>
+    <string name="wallpaper_applied">Wallpaper set</string>
+    <string name="wallpaper_in_use">Active</string>
+    <string name="wallpaper_type_live2d">Live2D</string>
+    <string name="wallpaper_type_3d">3D</string>
+    <string name="wallpaper_type_2d">2D</string>
+    <string name="wallpaper_new_scene">New scene</string>
+    <string name="wallpaper_blank_scene">Blank scene</string>
+    <string name="wallpaper_from_preset">Duplicate preset</string>
+    <string name="wallpaper_scene_name">Scene name</string>
+    <string name="wallpaper_duplicate">Duplicate</string>
+    <string name="wallpaper_rename">Rename</string>
+    <string name="wallpaper_delete">Delete</string>
+    <string name="wallpaper_reset_preset">Reset preset</string>
+    <string name="wallpaper_saved">Scene saved</string>
+    <string name="wallpaper_unsaved_title">Discard changes?</string>
+    <string name="wallpaper_unsaved_msg">Unsaved edits will be lost.</string>
+    <string name="wallpaper_discard">Discard</string>
+    <string name="wallpaper_save">Save</string>
+    <string name="wallpaper_add_asset">Assets</string>
+    <string name="wallpaper_layers">Layers</string>
+    <string name="wallpaper_inspector">Inspector</string>
+    <string name="wallpaper_environment">Environment</string>
+    <string name="wallpaper_import_3d">Import 3D (.glb/.gltf/.zip)</string>
+    <string name="wallpaper_import_live2d">Import Live2D (.zip)</string>
+    <string name="wallpaper_import_image">Import image</string>
+    <string name="wallpaper_import_video">Import video</string>
+    <string name="wallpaper_import_failed">Import failed</string>
+    <string name="wallpaper_import_success">Imported</string>
+    <string name="wallpaper_builtin">Built-in</string>
+    <string name="wallpaper_imported">Imported</string>
+    <string name="wallpaper_no_layers">No objects yet</string>
+    <string name="wallpaper_bg_solid">Solid</string>
+    <string name="wallpaper_bg_gradient">Gradient</string>
+    <string name="wallpaper_bg_image">Image</string>
+    <string name="wallpaper_bg_panorama">Panorama</string>
+    <string name="wallpaper_bg_video">Video</string>
+    <string name="wallpaper_bg_pick_image">Pick image</string>
+    <string name="wallpaper_color_primary">Color</string>
+    <string name="wallpaper_color_top">Top</string>
+    <string name="wallpaper_color_bottom">Bottom</string>
+    <string name="wallpaper_light_ibl">Ambient</string>
+    <string name="wallpaper_light_sun">Sun</string>
+    <string name="wallpaper_camera_fov">FOV</string>
+    <string name="wallpaper_pos_x">X</string>
+    <string name="wallpaper_pos_y">Y</string>
+    <string name="wallpaper_pos_z">Z</string>
+    <string name="wallpaper_transform">Transform</string>
+    <string name="wallpaper_scale">Scale</string>
+    <string name="wallpaper_rot_x">Rot X</string>
+    <string name="wallpaper_rot_y">Rot Y</string>
+    <string name="wallpaper_rot_z">Rot Z</string>
+    <string name="wallpaper_motion">Motion</string>
+    <string name="wallpaper_expression">Expression</string>
+    <string name="wallpaper_expression_none">Default</string>
+    <string name="wallpaper_physics">Physics</string>
+    <string name="wallpaper_eye_track">Eye track</string>
+    <string name="wallpaper_tap_motion">Tap motion</string>
+    <string name="wallpaper_auto_rotate">Spin speed</string>
+    <string name="wallpaper_auto_animate">Play animation</string>
+    <string name="wallpaper_billboard">Face camera</string>
+    <string name="wallpaper_interaction">Interact</string>
+    <string name="wallpaper_custom_color">Palette</string>
+    <string name="wallpaper_import">Import</string>
+    <string name="wallpaper_reset">Reset</string>
+    <string name="wallpaper_move_front">Front</string>
+    <string name="wallpaper_move_back">Back</string>
+    <string name="wallpaper_select_hint">Tap an object on canvas or add one</string>
+    <string name="wallpaper_position">Position</string>
+    <string name="wallpaper_rotation">Rotation</string>
+    <string name="wallpaper_width">Width</string>
+    <string name="wallpaper_mode_move">Move</string>
+    <string name="wallpaper_mode_rotate">Rotate</string>
+    <string name="wallpaper_mode_scale">Scale</string>
+    <string name="wallpaper_mode_camera">Camera</string>
+    <string name="wallpaper_reset_camera">Reset view</string>
+    <string name="wallpaper_toggle_orientation">Switch portrait / landscape</string>
+    <string name="wallpaper_preview">Preview</string>
+    <string name="wallpaper_exit_preview">Exit preview</string>
+    <string name="wallpaper_env_background">Background</string>
+    <string name="wallpaper_env_lighting">Lighting</string>
+    <string name="wallpaper_env_canvas">Canvas</string>
+    <string name="wallpaper_env_script">Script</string>
+    <string name="wallpaper_script_edit">Edit script</string>
+    <string name="wallpaper_script_clear">Clear</string>
+    <string name="wallpaper_script_run">Apply</string>
+    <string name="wallpaper_script_running">Running</string>
+    <string name="wallpaper_script_empty">No script attached</string>
+    <string name="wallpaper_script_error">Script error</string>
+    <string name="wallpaper_script_hint">JS hooks: onInit(scene), onUpdate(dt, time), onTouch(action, nx, ny, dx, dy), onScroll(x)</string>
+    <string name="wallpaper_orientation">Orientation</string>
+    <string name="wallpaper_portrait">Portrait</string>
+    <string name="wallpaper_landscape">Landscape</string>
+    <string name="wallpaper_camera">Camera</string>
+    <string name="wallpaper_distance">Dist</string>
+    <string name="wallpaper_camera_fixed">Fixed</string>
+    <string name="wallpaper_camera_pan">Pan</string>
+    <string name="wallpaper_camera_orbit">Orbit</string>
+    <string name="wallpaper_camera_parallax">Range</string>
+    <string name="wallpaper_camera_pan_range">Pan</string>
+    <string name="wallpaper_camera_scroll_range">Scroll</string>
+    <string name="wallpaper_camera_gyro_range">Gyro</string>
+    <string name="wallpaper_no_preview">No preview</string>
+    <string name="wallpaper_asset_library">Asset library</string>
+    <string name="wallpaper_assets_local">Local</string>
+    <string name="wallpaper_assets_online">Online</string>
+    <string name="wallpaper_assets_3d_models">3D Models</string>
+    <string name="wallpaper_assets_images">Images</string>
+    <string name="wallpaper_assets_videos">Videos</string>
+    <string name="wallpaper_assets_online_todo">Online models coming soon</string>
+    <string name="wallpaper_assets_builtin">Built-in</string>
+    <string name="wallpaper_assets_empty">No imported assets yet</string>
+    <string name="wallpaper_assets_manage">Manage</string>
+    <string name="page_transition">Page transition</string>
+    <string name="page_transition_miuix">HyperOS</string>
+    <string name="page_transition_modal">Modal</string>
+    <string name="page_transition_none">None</string>
+    <string name="wallpaper_sun_color">Sun color</string>
+    <string name="wallpaper_sun_azimuth">Azimuth</string>
+    <string name="wallpaper_sun_elevation">Elevation</string>
+    <string name="wallpaper_no_imported_images">Import images in Assets first</string>
+    <string name="wallpaper_go_assets">Go to Assets</string>
+    <string name="wallpaper_settings_title">Wallpaper settings</string>
+    <string name="wallpaper_touch_interactive">Touch interaction</string>
+    <string name="wallpaper_gyro_parallax">Gyro parallax</string>
+    <string name="wallpaper_scroll_parallax">Scroll parallax</string>
+    <string name="wallpaper_strength">Strength</string>
+    <string name="wallpaper_target_fps">Frame rate</string>
+    <string name="wallpaper_fps_20">20 FPS</string>
+    <string name="wallpaper_fps_30">30 FPS</string>
+    <string name="wallpaper_fps_60">60 FPS</string>
+
+    <string name="widget_sentence_card_title">Sentence</string>
+    <string name="widget_size_3x1">3×1</string>
+    <string name="widget_add_to_home">Add to home</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_open_sentences">Manage sentences</string>
+    <string name="widget_loading">Loading...</string>
 
     <string name="fragment_sentence">Sentence list</string>
-    <string name="get_sentences_failed">Can\'t get sentences</string>
+    <string name="get_sentences_failed">Failed to load sentences</string>
     <string name="no_more_sentences">No more sentences</string>
-    <string name="sentence_detail">Sentence detail #%d</string>
+    <string name="sentence_detail">Sentence #%d</string>
     <string name="sentence">Sentence:</string>
     <string name="sentence_author">Author:</string>
     <string name="sentence_from">From:</string>
     <string name="sentence_committer">Committer:</string>
-    <string name="sentence_copy_declaration">We are not responsible for possible copyright issues because of this sentence.</string>
-    <string name="sentence_copy_success">Copy sentence successfully</string>
-    <string name="sentence_pin">Pin</string>
-    <string name="sentence_pin_failed">Pin sentence to launcher failed</string>
+    <string name="sentence_copy_declaration">We are not responsible for possible copyright issues caused by this sentence.</string>
+    <string name="sentence_copy_success">Copied to clipboard</string>
+    <string name="sentence_pin">Pin to home</string>
+    <string name="sentence_pin_short">Pin</string>
+    <string name="sentence_pin_failed">Failed to pin widget to home screen</string>
     <string name="add_sentence">Add sentence</string>
     <string name="sentence_hint">Sentence</string>
     <string name="sentence_author_hint">Author</string>
-    <string name="sentence_from_hint">From(Optional)</string>
-    <string name="sentence_agreement">*When submit, you are considered to have agreed to our user agreement.</string>
-    <string name="sentence_need_login">You must login to submit sentences</string>
+    <string name="sentence_from_hint">From (Optional)</string>
+    <string name="sentence_agreement">*By submitting, you agree to our user agreement.</string>
+    <string name="sentence_need_login">Please log in to submit sentences</string>
 
     <string name="fragment_login">Log in</string>
     <string name="account">Email</string>
     <string name="password">Password</string>
-    <string name="forget_password">Forget password? Find it.</string>
-    <string name="find_password">Find it</string>
-    <string name="login">Login</string>
-    <string name="third_login">Use third login</string>
+    <string name="forget_password">Forgot password? Reset</string>
+    <string name="find_password">Reset</string>
+    <string name="login">Log in</string>
+    <string name="third_login">Third-party login</string>
     <string name="login_use_qq">QQ</string>
     <string name="login_use_wechat">WeChat</string>
-    <string name="logging_in">Logging in, please wait</string>
-    <string name="login_success">Log in successfully</string>
-    <string name="already_login">Already log in</string>
-    <string name="invalid_account">Please input email</string>
-    <string name="invalid_password">Please input password</string>
-    <string name="wrong_user_or_password">Wrong user or password</string>
-    <string name="login_error">Unknown error</string>
+    <string name="logging_in">Logging in...</string>
+    <string name="login_success">Logged in successfully</string>
+    <string name="already_login">Already logged in</string>
+    <string name="invalid_account">Please enter email</string>
+    <string name="invalid_password">Please enter password</string>
+    <string name="wrong_user_or_password">Wrong account or password</string>
+    <string name="login_error">Unknown login error</string>
 
-    <string name="invalid_url">Invalid url</string>
-    <string name="open_in_browser">Open in browser</string>
-
-    <string name="ncp_app_widget_config">Select region</string>
-    <string name="invalid_app_widget">Invalid APP widget ID</string>
-    <string name="get_area_list_failed">Get area list failed</string>
-    <string name="search_area">Search area</string>
-    <string name="view_subarea">View subarea</string>
-
-    <string name="sentence_app_widget_config">Select sentence</string>
+    <string name="invalid_app_widget">Invalid widget ID</string>
+    <string name="sentence_app_widget_config">Configure sentence widget</string>
     <string name="sentence_source">Sentence source</string>
     <string-array name="sentence_sources">
         <item>Hitokoto</item>
         <item>Dawncraft</item>
     </string-array>
-    <string name="sentence_number">Sentence order number</string>
-    <string name="sentence_number_hint">Left blank for random sentences</string>
-    <string name="sentence_not_found">Can\'t find this sentence</string>
-    <string name="sentence_get_not_implemented">Pinning Hitokoto sentence has not been implemented</string>
+    <string name="sentence_number">Sentence ID</string>
+    <string name="sentence_number_hint">Leave blank for random</string>
+    <string name="sentence_not_found">Sentence not found</string>
+    <string name="sentence_get_not_implemented">Fixed ID is not supported for Hitokoto</string>
 
-    <string name="wallpaper_name">Memorial live wallpaper</string>
-    <string name="switch_5g">Switch 5G</string>
-    <string name="show_layout_border">Show layout border</string>
+    <string name="wallpaper_name">Live wallpaper</string>
+    <string name="switch_5g">5G</string>
+    <string name="show_layout_border">Show layout bounds</string>
     <string name="sentence_app_widget_name">Sentence</string>
-    <string name="sentence_get_failed">Can\'t get sentence. Click to retry.</string>
-    <string name="ncp_app_widget_name">COVID-19 Stats</string>
-    <string name="ncp_app_widget_title">COVID-19 Statistics</string>
-    <string name="ncp_app_widget_region">COVID-19 Stats - %s</string>
-    <string name="ncp_app_widget_detail">View detail</string>
-    <string name="ncp_app_widget_refresh">Refresh</string>
-    <string name="ncp_app_widget_time">To date: &#160;</string>
-    <string name="ncp_app_widget_update_time">Last update: &#160;</string>
-    <string name="ncp_app_widget_confirm">Confirm</string>
-    <string name="ncp_app_widget_suspect">Suspect</string>
-    <string name="ncp_app_widget_cure">Cure</string>
-    <string name="ncp_app_widget_dead">Dead</string>
+    <string name="sentence_get_failed">Failed to load sentence. Tap to retry.</string>
     <string name="zen_mode_channel_name">Zen mode switch notification</string>
-    <string name="zen_mode_channel_desc">Switch zen mode by click the button on notification</string>
+    <string name="zen_mode_channel_desc">Switch zen mode from lockscreen notification</string>
     <string name="zen_mode_switch">Switch zen mode</string>
-    <string name="zen_mode_close">Zen mode is closed</string>
-    <string name="zen_mode_open">Zen mode is opened</string>
+    <string name="zen_mode_close">Zen mode is off</string>
+    <string name="zen_mode_open">Zen mode is on</string>
 
-    <string name="no_network">No Internet connection.</string>
-    <string name="unknown_error">An unknown error occurred.</string>
-
-    <!-- Don't translate these text. -->
     <string name="github_url" translatable="false">https://github.com/Dawncraft/Dawn-Desktop-Addons</string>
     <string name="reset_password_url" translatable="false">https://h5.dawncraft.cc/forgetPassword</string>
     <string name="divider" translatable="false">--------</string>
-    <string name="none" translatable="false">-</string>
-    <string name="unknown_date" translatable="false">XXXX-XX-XX XX:XX:XX</string>
-    <string-array name="value_list">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
-        <item>4</item>
-        <item>5</item>
-        <item>6</item>
-        <item>7</item>
-        <item>8</item>
-        <item>9</item>
-        <item>10</item>
-        <item>11</item>
-        <item>12</item>
-        <item>13</item>
-        <item>14</item>
-        <item>15</item>
-    </string-array>
-
 </resources>

@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -11,13 +12,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE"
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission
+        android:name="android.permission.MODIFY_PHONE_STATE"
         tools:ignore="ProtectedPermissions" />
 
     <uses-feature android:glEsVersion="0x00020000" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" />
 
-    <uses-sdk tools:overrideLibrary="rikka.shizuku.provider,rikka.shizuku.api,rikka.shizuku.shared,rikka.shizuku.aidl"/>
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
 
     <application
         android:name=".DAApplication"
@@ -26,22 +29,19 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme"
         android:supportsRtl="true"
-        android:allowBackup="false"
-        android:launchMode="singleInstance"
-        android:excludeFromRecents="true"
-        tools:targetApi="m">
-        <!-- NOTE 最小SDK版本高于23时默认不压缩库, 详见 https://blog.csdn.net/xiaxl/article/details/115253074 -->
+        android:allowBackup="false">
 
         <activity
             android:name=".ui.MainActivity"
-            android:label="@string/activity_settings"
+            android:label="@string/app_name"
             android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true">
-            <!-- 对于Activity的启动模式可以看看这个视频: https://www.bilibili.com/video/BV1CA41177Se -->
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
             </intent-filter>
         </activity>
+
         <activity-alias
             android:name=".ui.MainActivityAlias"
             android:label="@string/app_name"
@@ -52,29 +52,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
         <activity
             android:name=".ui.LiveWallpaperActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
-            android:label="@string/activity_wallpaper"
-            android:parentActivityName=".ui.MainActivity">
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="io.github.dawncraft.desktopaddons.ui.MainActivity" />
-        </activity>
+            android:label="@string/activity_wallpaper" />
+
         <activity
-            android:name=".ui.NCPAppWidgetConfigActivity"
-            android:label="@string/ncp_app_widget_config"
-            android:theme="@style/AppTheme.Dialog"
-            android:excludeFromRecents="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".ui.SentenceAppWidgetConfigActivity"
+            android:name=".ui.AppWidgetConfigActivity"
             android:label="@string/sentence_app_widget_config"
-            android:theme="@style/AppTheme.Dialog"
+            android:theme="@style/AppTheme.Transparent"
             android:excludeFromRecents="true"
             android:exported="true">
             <intent-filter>
@@ -84,10 +72,17 @@
 
         <service
             android:name=".service.DaemonService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keep user-enabled desktop utilities available in the background, including screen-off and unlock monitoring for the lock screen Do Not Disturb shortcut." />
+        </service>
+
         <service
             android:name=".service.DaemonService$InternalService"
             android:exported="false" />
+
         <service
             android:name=".wallpaper.DawnLiveWallpaper"
             android:label="@string/wallpaper_name"
@@ -100,6 +95,7 @@
                 android:name="android.service.wallpaper"
                 android:resource="@xml/live_wallpaper" />
         </service>
+
         <service
             android:name=".quicksetting.SwitchFifthGTile"
             android:label="@string/switch_5g"
@@ -111,6 +107,7 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
         <service
             android:name=".quicksetting.DevelopmentTiles$ShowLayout"
             android:label="@string/show_layout_border"
@@ -135,26 +132,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/app_widget_sentence" />
         </receiver>
-        <receiver
-            android:name=".appwidget.NCPAppWidget"
-            android:label="@string/ncp_app_widget_name"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="desktopaddons.intent.action.DETAILS" />
-                <action android:name="desktopaddons.intent.action.REFRESH" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/app_widget_ncp_info" />
-        </receiver>
-        <receiver
-            android:name=".broadcast.PackageBroadcastReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
+
         <receiver
             android:name=".broadcast.ZenModeBroadcastReceiver"
             android:exported="false">
@@ -169,13 +147,8 @@
             android:multiprocess="false"
             android:enabled="true"
             android:exported="true"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
-            tools:targetApi="m" />
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
     </application>
-
-    <queries>
-        <package android:name="com.tencent.mobileqq" />
-    </queries>
 
 </manifest>

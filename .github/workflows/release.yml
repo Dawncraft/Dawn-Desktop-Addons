@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout key store
+        uses: actions/checkout@v7
+        with:
+          repository: Dawncraft/Keystore
+          token: ${{ secrets.KEY_REPO_TOKEN }}
+          path: keystore
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run unit tests and build release APK
+        run: |
+          mkdir -p framework/libs
+          cp -a keystore/libs/. framework/libs/
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease
+
+      - name: Sign release APK
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEY_STORE_PASSWORD }}
+          KEYSTORE_NAME: ${{ vars.KEYSTORE_NAME || 'release.keystore' }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          KEYSTORE_FILE="keystore/${KEYSTORE_NAME}"
+          trap 'rm -f app-release-aligned.apk' EXIT
+          "$BUILD_TOOLS/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE_FILE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "Dawn-Desktop-Addons-${TAG_NAME}.apk" \
+            app-release-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify "Dawn-Desktop-Addons-${TAG_NAME}.apk"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          PRERELEASE_FLAG=()
+          if [[ "$TAG_NAME" == *-* ]]; then
+            PRERELEASE_FLAG=(--prerelease)
+          fi
+          gh release create "$TAG_NAME" "Dawn-Desktop-Addons-${TAG_NAME}.apk" \
+            --title "$TAG_NAME" \
+            --generate-notes \
+            "${PRERELEASE_FLAG[@]}"

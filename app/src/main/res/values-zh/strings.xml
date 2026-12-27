@@ -3,89 +3,229 @@
     <string name="app_name">桌面小部件</string>
     <string name="app_author">由曙光工艺工作室维护</string>
 
+    <string name="tab_widgets">小组件</string>
+    <string name="tab_wallpaper">壁纸</string>
+    <string name="tab_settings">设置</string>
+
     <string name="activity_settings">设置</string>
-    <string name="developer_say">开发者的废话</string>
-    <string name="developer_say_what">受Android限制, 应用需要在启动一次后才能开启后台服务, 所以被迫需要一个界面, 不过你也可以在这里调整一些设置</string>
-    <string name="check_shizuku">Shizuku支持</string>
-    <string name="shizuku_not_support">Shizuku仅支持Android 6.0及以上系统</string>
-    <string name="shizuku_not_found">部分功能需要安装Shizuku或在已root的情况下安装Sui模块才可使用</string>
-    <string name="shizuku_no_permission">检测到Shizuku: %d, 点击授予权限</string>
-    <string name="shizuku_has_permission">检测到Shizuku: %d, 已授予权限</string>
-    <string name="request_permission_successfully">您已同意所有权限, 感谢您的理解!</string>
-    <string name="keep_alive">前台保活</string>
-    <string name="keep_alive_summary">启动前台服务来使应用保持运行(可能会增加耗电量), 如果手动开启后台运行权限后仍无法保持运行再使用这个</string>
+    <string name="privilege_provider">授权模式</string>
+    <string name="privilege_provider_none">无</string>
+    <string name="privilege_provider_shizuku">Shizuku</string>
+    <string name="privilege_provider_root">Root</string>
+    <string name="privilege_provider_system">系统</string>
+    <string name="request_privilege">获取授权</string>
+    <string name="shizuku_not_found">Shizuku 未运行</string>
+    <string name="shizuku_has_permission">Shizuku v%d</string>
+    <string name="root_has_permission">已获取 Root 权限</string>
+    <string name="system_has_permission">已具备系统权限</string>
+    <string name="root_request_failed">获取 Root 权限失败</string>
+    <string name="request_permission_successfully">权限已授予</string>
+    <string name="keep_alive">应用保活</string>
+    <string name="keep_alive_summary">保持应用在后台运行</string>
+    <string name="keep_alive_foreground">正在通过前台服务保活</string>
+    <string name="keep_alive_shizuku">正在通过 Shizuku 保活</string>
+    <string name="keep_alive_root">正在通过 Root 保活</string>
+    <string name="keep_alive_system">正在通过系统权限保活</string>
+    <string name="keep_alive_waiting">等待提权服务可用</string>
+    <string name="keep_alive_unsupported">当前系统暂不支持此保活方式</string>
+    <string name="keep_alive_foreground_failed">前台服务启动失败</string>
     <string name="foreground_channel_name">前台通知</string>
     <string name="is_running">桌面小部件正在运行中...</string>
     <string name="hide_app_icon">隐藏桌面图标</string>
-    <string name="hide_app_icon_summary">对Android10以上系统无效, 隐藏后可以从应用设置页或者ADB命令打开</string>
-    <string name="settings_wallpaper">动态壁纸</string>
-    <string name="wallpaper_list">壁纸列表</string>
-    <string name="wallpaper_list_summary">看看你拥有的动态壁纸</string>
-    <string name="settings_app_widget">桌面小部件</string>
-    <string name="sentence_list">提交你的句子</string>
-    <string name="sentence_list_summary">向曙光工艺服务器提交你的句子(需要登录)</string>
-    <string name="ncp_data_source">新冠肺炎小部件数据源(只影响打开的网页)</string>
-    <string-array name="ncp_data_sources">
-        <item>腾讯新闻</item>
-        <item>丁香园·丁香医生</item>
-        <item>百度</item>
-        <item>搜狗</item>
-        <item>新浪微博</item>
-        <item>知乎</item>
-        <item>高德地图</item>
-        <item>人民网</item>
-        <item>网易新闻</item>
-        <item>凤凰网</item>
-        <item>今日头条</item>
-        <item>阿里健康</item>
-        <item>UC</item>
-        <item>GitHub仓库</item>
-    </string-array>
-    <string name="ncp_update_interval">新冠肺炎小部件更新间隔</string>
-    <string name="ncp_update_interval_unit">%d 分钟</string>
-    <string name="ncp_update_interval_manual">手动更新</string>
-    <string name="ncp_update_interval_edit_message">未联网或电量低时不会更新</string>
-    <string name="ncp_update_interval_edit_hint">单位分钟, 0为手动更新</string>
-    <string name="settings_notification">锁屏小部件</string>
-    <string name="notification_policy_access_permission">打开勿扰模式权限设置</string>
-    <string name="no_notification_policy_access_permission">该功能需要手动授予修改勿扰模式的权限, 点击打开设置</string>
-    <string name="has_notification_policy_access_permission">您已授予修改勿扰模式的权限</string>
-    <string name="enable_zen_mode_switch">是否启用勿扰模式开关</string>
-    <string name="enable_zen_mode_switch_summary">无需重启应用即可生效</string>
-    <string name="settings_quick_setting">快捷设置图块</string>
-    <string name="fifthg_switch">是否启用5G开关</string>
-    <string name="fifthg_switch_summary">如果你的系统还自带该图块则无需使用, 目前仅小米/红米可用, 华为/荣耀需安装Shizuku, 其他手机暂不支持</string>
-    <string name="dev_tiles_switch">是否启用显示布局边界</string>
-    <string name="dev_tiles_switch_summary">如果能够使用开发者设置中的快捷设置开发者图块则不要使用这个, 需要Shizuku</string>
-    <string name="settings_user">曙光工艺账户</string>
+
+    <string name="settings_appearance">外观</string>
+    <string name="settings_home_widgets">桌面小部件</string>
+    <string name="settings_lock_screen_widgets">锁屏小部件</string>
+    <string name="settings_quick_tiles">快捷设置图块</string>
+    <string name="settings_environment">环境</string>
+    <string name="theme_style">主题</string>
+    <string name="theme_style_miui">MIUI</string>
+    <string name="theme_style_material">Material</string>
+    <string name="dark_mode">深色模式</string>
+    <string name="dark_mode_system">跟随系统</string>
+    <string name="dark_mode_light">浅色</string>
+    <string name="dark_mode_dark">深色</string>
+    <string name="liquid_glass">液态玻璃</string>
+    <string name="monet_color">莫奈取色</string>
+    <string name="nav_bar_style">导航栏样式</string>
+    <string name="nav_bar_floating">悬浮胶囊</string>
+    <string name="nav_bar_classic">经典贴底</string>
+    <string name="page_transition">页面转场动画</string>
+    <string name="page_transition_miuix">HyperOS</string>
+    <string name="page_transition_modal">弹窗弹出</string>
+    <string name="page_transition_none">无动画</string>
+
+    <string name="notification_policy_access_permission">勿扰模式权限</string>
+    <string name="no_notification_policy_access_permission">未授权</string>
+    <string name="has_notification_policy_access_permission">已授权</string>
+    <string name="enable_zen_mode_switch">勿扰模式开关</string>
+    <string name="no_notification_permission">请先在系统设置中允许通知</string>
+
+    <string name="fifthg_switch">5G 快捷开关</string>
+    <string name="dev_tiles_switch">布局边界开关</string>
+
+    <string name="settings_user">账号</string>
     <string name="user_not_log_in">未登录</string>
-    <string name="user_log_in_summary">登录账号以同步个人设置或上传句子</string>
-    <string name="user_logout">您已登录, 点击退出登录</string>
-    <string name="user_logout_confirm">你确定要退出登录吗?</string>
+    <string name="user_log_in_summary">点击登录</string>
+    <string name="user_logout">点击退出</string>
+    <string name="user_logout_confirm">确定退出当前账号吗？</string>
+
     <string name="settings_about">关于</string>
-    <string name="check_update">点击检查更新</string>
-    <string name="get_update">点击下载更新</string>
-    <string name="version">版本: %s</string>
-    <string name="checking_update">检查更新中, 请稍候</string>
-    <string name="update_error">无法检查更新, 请检查网络连接</string>
-    <string name="no_update">当前是最新版本</string>
-    <string name="has_update">发现新版本: %s</string>
-    <string name="notify_update">桌面小部件有新版本了, 快来更新吧~</string>
+    <string name="check_update">检查更新</string>
+    <string name="get_update">发现新版本</string>
+    <string name="version">v%s</string>
+    <string name="checking_update">检查中...</string>
+    <string name="update_error">检查失败</string>
+    <string name="no_update">已是最新</string>
+    <string name="has_update">v%s</string>
+    <string name="notify_update">发现新版本</string>
     <string name="update_dialog_time">发布时间: %s</string>
     <string name="update_dialog_size">大小: %s</string>
     <string name="update_dialog_message">更新日志:</string>
     <string name="update_dialog_ignore">忽略</string>
-    <string name="update_dialog_download">前往下载页</string>
-    <string name="visit_github">访问本项目的GitHub仓库</string>
-    <string name="visit_github_summary">来我们的GitHub看看吧</string>
-    <string name="library_licenses">开放源代码许可</string>
-    <string name="library_licenses_summary">点击查看第三方库的开源协议</string>
+    <string name="update_dialog_download">下载</string>
+    <string name="visit_github">GitHub</string>
+    <string name="library_licenses">开源许可</string>
 
-    <string name="activity_wallpaper">动态壁纸设置</string>
-    <string name="fragment_wallpaper_editor">编辑壁纸</string>
+    <string name="activity_wallpaper">动态壁纸</string>
+    <string name="fragment_wallpaper_editor">场景编辑</string>
+    <string name="wallpaper_apply">设为壁纸</string>
+    <string name="wallpaper_applied">已设为壁纸</string>
+    <string name="wallpaper_in_use">使用中</string>
+    <string name="wallpaper_type_live2d">Live2D</string>
+    <string name="wallpaper_type_3d">3D</string>
+    <string name="wallpaper_type_2d">平面</string>
+    <string name="wallpaper_new_scene">新建场景</string>
+    <string name="wallpaper_blank_scene">空白场景</string>
+    <string name="wallpaper_from_preset">从预设复制</string>
+    <string name="wallpaper_scene_name">场景名称</string>
+    <string name="wallpaper_duplicate">复制</string>
+    <string name="wallpaper_rename">重命名</string>
+    <string name="wallpaper_delete">删除</string>
+    <string name="wallpaper_reset_preset">恢复默认</string>
+    <string name="wallpaper_saved">已保存</string>
+    <string name="wallpaper_unsaved_title">放弃修改？</string>
+    <string name="wallpaper_unsaved_msg">未保存的场景改动将会丢失</string>
+    <string name="wallpaper_discard">放弃</string>
+    <string name="wallpaper_save">保存</string>
+    <string name="wallpaper_add_asset">素材</string>
+    <string name="wallpaper_layers">图层</string>
+    <string name="wallpaper_inspector">属性</string>
+    <string name="wallpaper_environment">环境</string>
+    <string name="wallpaper_import_3d">导入 3D (.glb/.gltf/.zip)</string>
+    <string name="wallpaper_import_live2d">导入 Live2D (.zip)</string>
+    <string name="wallpaper_import_image">导入图片</string>
+    <string name="wallpaper_import_video">导入视频</string>
+    <string name="wallpaper_import_failed">导入失败</string>
+    <string name="wallpaper_import_success">导入成功</string>
+    <string name="wallpaper_builtin">内置</string>
+    <string name="wallpaper_imported">已导入</string>
+    <string name="wallpaper_no_layers">暂无素材，点击下方 + 添加</string>
+    <string name="wallpaper_bg_solid">纯色</string>
+    <string name="wallpaper_bg_gradient">渐变</string>
+    <string name="wallpaper_bg_image">图片</string>
+    <string name="wallpaper_bg_panorama">全景</string>
+    <string name="wallpaper_bg_video">视频</string>
+    <string name="wallpaper_bg_pick_image">选择图片</string>
+    <string name="wallpaper_color_primary">背景色</string>
+    <string name="wallpaper_color_top">顶部色</string>
+    <string name="wallpaper_color_bottom">底部色</string>
+    <string name="wallpaper_light_ibl">环境光</string>
+    <string name="wallpaper_light_sun">主光源</string>
+    <string name="wallpaper_camera_fov">视角 FOV</string>
+    <string name="wallpaper_pos_x">X</string>
+    <string name="wallpaper_pos_y">Y</string>
+    <string name="wallpaper_pos_z">Z</string>
+    <string name="wallpaper_transform">变换</string>
+    <string name="wallpaper_scale">缩放</string>
+    <string name="wallpaper_rot_x">旋转 X</string>
+    <string name="wallpaper_rot_y">旋转 Y</string>
+    <string name="wallpaper_rot_z">旋转 Z</string>
+    <string name="wallpaper_motion">动作</string>
+    <string name="wallpaper_expression">表情</string>
+    <string name="wallpaper_expression_none">默认</string>
+    <string name="wallpaper_physics">物理效果</string>
+    <string name="wallpaper_eye_track">视线跟随</string>
+    <string name="wallpaper_tap_motion">点击动作</string>
+    <string name="wallpaper_auto_rotate">自动旋转</string>
+    <string name="wallpaper_auto_animate">骨骼动画</string>
+    <string name="wallpaper_billboard">面向镜头</string>
+    <string name="wallpaper_interaction">交互</string>
+    <string name="wallpaper_custom_color">调色盘</string>
+    <string name="wallpaper_import">导入</string>
+    <string name="wallpaper_reset">重置</string>
+    <string name="wallpaper_move_front">上移</string>
+    <string name="wallpaper_move_back">下移</string>
+    <string name="wallpaper_select_hint">点击画布选中素材，或添加新素材</string>
+    <string name="wallpaper_position">位置</string>
+    <string name="wallpaper_rotation">旋转</string>
+    <string name="wallpaper_width">宽度</string>
+    <string name="wallpaper_mode_move">移动</string>
+    <string name="wallpaper_mode_rotate">旋转</string>
+    <string name="wallpaper_mode_scale">缩放</string>
+    <string name="wallpaper_mode_camera">视角</string>
+    <string name="wallpaper_reset_camera">复位视角</string>
+    <string name="wallpaper_toggle_orientation">切换横竖屏比例</string>
+    <string name="wallpaper_preview">预览</string>
+    <string name="wallpaper_exit_preview">退出预览</string>
+    <string name="wallpaper_env_background">背景</string>
+    <string name="wallpaper_env_lighting">光照</string>
+    <string name="wallpaper_env_canvas">画布</string>
+    <string name="wallpaper_env_script">脚本</string>
+    <string name="wallpaper_script_edit">编辑脚本</string>
+    <string name="wallpaper_script_clear">清空</string>
+    <string name="wallpaper_script_run">应用</string>
+    <string name="wallpaper_script_running">运行中</string>
+    <string name="wallpaper_script_empty">未编写脚本</string>
+    <string name="wallpaper_script_error">脚本异常</string>
+    <string name="wallpaper_script_hint">支持钩子: onInit(scene) / onUpdate(dt, time) / onTouch(action, nx, ny, dx, dy) / onScroll(x)</string>
+    <string name="wallpaper_orientation">预览方向</string>
+    <string name="wallpaper_portrait">竖屏</string>
+    <string name="wallpaper_landscape">横屏</string>
+    <string name="wallpaper_camera">镜头</string>
+    <string name="wallpaper_distance">距离</string>
+    <string name="wallpaper_camera_fixed">固定</string>
+    <string name="wallpaper_camera_pan">平移</string>
+    <string name="wallpaper_camera_orbit">旋转</string>
+    <string name="wallpaper_camera_parallax">幅度</string>
+    <string name="wallpaper_camera_pan_range">平移</string>
+    <string name="wallpaper_camera_scroll_range">滑屏</string>
+    <string name="wallpaper_camera_gyro_range">陀螺仪</string>
+    <string name="wallpaper_no_preview">暂无预览</string>
+    <string name="wallpaper_asset_library">素材管理</string>
+    <string name="wallpaper_assets_local">本地素材</string>
+    <string name="wallpaper_assets_online">在线素材</string>
+    <string name="wallpaper_assets_3d_models">3D 模型</string>
+    <string name="wallpaper_assets_images">图片</string>
+    <string name="wallpaper_assets_videos">视频</string>
+    <string name="wallpaper_assets_online_todo">服务器素材下载即将上线</string>
+    <string name="wallpaper_assets_builtin">内置</string>
+    <string name="wallpaper_assets_empty">暂无导入素材</string>
+    <string name="wallpaper_assets_manage">管理</string>
+    <string name="wallpaper_sun_color">光源颜色</string>
+    <string name="wallpaper_sun_azimuth">水平角度</string>
+    <string name="wallpaper_sun_elevation">俯仰角度</string>
+    <string name="wallpaper_no_imported_images">请先在「素材」中导入图片</string>
+    <string name="wallpaper_go_assets">前往素材导入</string>
+    <string name="wallpaper_settings_title">壁纸设置</string>
+    <string name="wallpaper_touch_interactive">触摸交互</string>
+    <string name="wallpaper_gyro_parallax">陀螺仪视差</string>
+    <string name="wallpaper_scroll_parallax">桌面滑屏视差</string>
+    <string name="wallpaper_strength">强度</string>
+    <string name="wallpaper_target_fps">帧率上限</string>
+    <string name="wallpaper_fps_20">20 FPS</string>
+    <string name="wallpaper_fps_30">30 FPS</string>
+    <string name="wallpaper_fps_60">60 FPS</string>
+
+    <string name="widget_sentence_card_title">一言</string>
+    <string name="widget_size_3x1">3×1</string>
+    <string name="widget_add_to_home">添加到桌面</string>
+    <string name="widget_refresh">刷新</string>
+    <string name="widget_open_sentences">句子管理</string>
+    <string name="widget_loading">加载中...</string>
 
     <string name="fragment_sentence">句子列表</string>
-    <string name="get_sentences_failed">加载句子失败, 请重试</string>
+    <string name="get_sentences_failed">加载句子失败，请重试</string>
     <string name="no_more_sentences">没有更多句子啦</string>
     <string name="sentence_detail">显示句子详情 #%d</string>
     <string name="sentence">句子:</string>
@@ -95,6 +235,7 @@
     <string name="sentence_copy_declaration">桌面小部件对您使用此句子可能造成的版权纠纷不予负责</string>
     <string name="sentence_copy_success">句子已复制到剪贴板中</string>
     <string name="sentence_pin">固定到桌面</string>
+    <string name="sentence_pin_short">固定</string>
     <string name="sentence_pin_failed">无法将一言小部件添加到桌面</string>
     <string name="add_sentence">添加句子</string>
     <string name="sentence_hint">句子</string>
@@ -120,15 +261,7 @@
     <string name="wrong_user_or_password">用户不存在或密码错误</string>
     <string name="login_error">登录时发生未知错误</string>
 
-    <string name="invalid_url">无效的网址</string>
-    <string name="open_in_browser">在浏览器中打开</string>
-
-    <string name="ncp_app_widget_config">选择地区</string>
     <string name="invalid_app_widget">无效的桌面小部件</string>
-    <string name="get_area_list_failed">获取地区列表失败</string>
-    <string name="search_area">搜索地区</string>
-    <string name="view_subarea">浏览子地区</string>
-
     <string name="sentence_app_widget_config">选择句子</string>
     <string name="sentence_source">句子来源</string>
     <string-array name="sentence_sources">
@@ -140,29 +273,14 @@
     <string name="sentence_not_found">未找到这句话</string>
     <string name="sentence_get_not_implemented">一言接口的固定句子功能尚未实装</string>
 
-    <string name="wallpaper_name">珍贵的回忆动态桌面</string>
+    <string name="wallpaper_name">动态壁纸</string>
     <string name="switch_5g">5G</string>
     <string name="show_layout_border">显示布局边界</string>
     <string name="sentence_app_widget_name">一言</string>
-    <string name="sentence_get_failed">获取句子失败, 点击重试</string>
-    <string name="ncp_app_widget_name">新冠肺炎疫情统计</string>
-    <string name="ncp_app_widget_title">新型冠状病毒肺炎 疫情实时追踪</string>
-    <string name="ncp_app_widget_region">新冠肺炎疫情追踪 - %s</string>
-    <string name="ncp_app_widget_detail">查看详情</string>
-    <string name="ncp_app_widget_refresh">刷新</string>
-    <string name="ncp_app_widget_time">截至: &#160;</string>
-    <string name="ncp_app_widget_update_time">上次更新: &#160;</string>
-    <string name="ncp_app_widget_confirm">现有确诊</string>
-    <string name="ncp_app_widget_suspect">疑似病例</string>
-    <string name="ncp_app_widget_cure">治愈人数</string>
-    <string name="ncp_app_widget_dead">死亡人数</string>
+    <string name="sentence_get_failed">获取句子失败，点击重试</string>
     <string name="zen_mode_channel_name">设置勿扰模式</string>
     <string name="zen_mode_channel_desc">通过点击通知上的按钮来切换勿扰模式</string>
     <string name="zen_mode_switch">切换勿扰模式</string>
     <string name="zen_mode_close">勿扰模式已关闭</string>
     <string name="zen_mode_open">勿扰模式已开启</string>
-
-    <string name="no_network">无网络连接, 无法获取新冠肺炎的最新数据</string>
-    <string name="unknown_error">发生了未知错误, 请联系作者</string>
-
 </resources>

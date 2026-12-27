@@ -1,0 +1,2 @@
+-keep class com.live2d.sdk.cubism.core.** { *; }
+-keep class jp.live2d.** { *; }
