@@ -69,6 +69,6 @@ jobs:
             PRERELEASE_FLAG=(--prerelease)
           fi
           gh release create "$TAG_NAME" "Dawn-Desktop-Addons-${TAG_NAME}.apk" \
-            --title "$TAG_NAME" \
+            --title "${TAG_NAME#v}" \
             --generate-notes \
             "${PRERELEASE_FLAG[@]}"

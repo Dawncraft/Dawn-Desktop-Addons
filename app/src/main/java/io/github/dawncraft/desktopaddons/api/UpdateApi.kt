@@ -55,7 +55,7 @@ object UpdateApi {
     private suspend fun fetchLatestRelease(): AppInfo? = apiCall {
         val release = httpClient.getJson<Release>("https://api.github.com/repos/Dawncraft/Dawn-Desktop-Addons/releases/latest")
         AppInfo(
-            version = release.name,
+            version = release.name.removePrefix("v"),
             message = release.body.orEmpty(),
             releaseTime = release.publishedAt.formatUtcDateTime(),
             size = release.assets.firstOrNull()?.size ?: 0L,
