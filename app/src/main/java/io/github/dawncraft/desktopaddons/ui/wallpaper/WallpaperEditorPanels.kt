@@ -56,8 +56,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import io.github.dawncraft.desktopaddons.R
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.wallpaper.data.AssetKind
 import io.github.dawncraft.desktopaddons.wallpaper.data.CameraControlMode
+import io.github.dawncraft.desktopaddons.wallpaper.data.CameraFitMode
 import io.github.dawncraft.desktopaddons.wallpaper.data.ImportedAsset
 import io.github.dawncraft.desktopaddons.wallpaper.data.Live2DItem
 import io.github.dawncraft.desktopaddons.wallpaper.data.Model3DItem
@@ -68,14 +72,11 @@ import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperPresets
 import io.github.dawncraft.desktopaddons.wallpaper.script.WallpaperScriptStatus
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyColumnState
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.ColorPicker
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Copy
@@ -92,7 +93,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Show
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.window.WindowDialog
 import java.io.File
 
 private enum class ColorPickTarget {
@@ -793,10 +793,9 @@ private fun StudioEnvironmentPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             UnderlineSectionTab(stringResource(R.string.wallpaper_env_background), topSection == 0) { topSection = 0 }
-            UnderlineSectionTab(stringResource(R.string.wallpaper_env_canvas), topSection == 1) { topSection = 1 }
-            UnderlineSectionTab(stringResource(R.string.wallpaper_env_lighting), topSection == 2) { topSection = 2 }
-            UnderlineSectionTab(stringResource(R.string.wallpaper_camera), topSection == 3) { topSection = 3 }
-            UnderlineSectionTab(stringResource(R.string.wallpaper_env_script), topSection == 4) { topSection = 4 }
+            UnderlineSectionTab(stringResource(R.string.wallpaper_env_lighting), topSection == 1) { topSection = 1 }
+            UnderlineSectionTab(stringResource(R.string.wallpaper_camera), topSection == 2) { topSection = 2 }
+            UnderlineSectionTab(stringResource(R.string.wallpaper_env_script), topSection == 3) { topSection = 3 }
         }
 
         when (topSection) {
@@ -1130,39 +1129,6 @@ private fun StudioEnvironmentPanel(
                 }
             }
             1 -> {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    BgModeTile(
-                        label = stringResource(R.string.wallpaper_portrait),
-                        selected = !session.previewLandscape,
-                        onClick = { session.previewLandscape = false },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            imageVector = EditorIcons.OrientationPortrait,
-                            contentDescription = null,
-                            tint = if (!session.previewLandscape) StudioAccent else StudioTextPrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                    BgModeTile(
-                        label = stringResource(R.string.wallpaper_landscape),
-                        selected = session.previewLandscape,
-                        onClick = { session.previewLandscape = true },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            imageVector = EditorIcons.OrientationLandscape,
-                            contentDescription = null,
-                            tint = if (session.previewLandscape) StudioAccent else StudioTextPrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            }
-            2 -> {
                 Column(
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1223,7 +1189,7 @@ private fun StudioEnvironmentPanel(
                     Spacer(modifier = Modifier.height(6.dp))
                 }
             }
-            3 -> {
+            2 -> {
                 Column(
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1271,6 +1237,18 @@ private fun StudioEnvironmentPanel(
                                 modifier = Modifier.size(18.dp),
                             )
                         }
+                    }
+                    ParamGroupRow(label = stringResource(R.string.wallpaper_camera_framing), stacked = compact) {
+                        StudioPillChip(
+                            text = stringResource(R.string.wallpaper_camera_fit),
+                            selected = camera.fitMode == CameraFitMode.FIT,
+                            onClick = { session.updateCamera(camera.copy(fitMode = CameraFitMode.FIT), true) },
+                        )
+                        StudioPillChip(
+                            text = stringResource(R.string.wallpaper_camera_cover),
+                            selected = camera.fitMode == CameraFitMode.COVER,
+                            onClick = { session.updateCamera(camera.copy(fitMode = CameraFitMode.COVER), true) },
+                        )
                     }
                     ParamGroupRow(label = stringResource(R.string.wallpaper_camera), stacked = compact) {
                         NumericFieldBox("FOV", camera.fov, 25f..75f, 2f, 0, StudioAccent, Modifier.weight(1f)) {
@@ -1400,12 +1378,12 @@ private fun StudioEnvironmentPanel(
         }
     }
 
-    WindowDialog(
+    DawnDialog(
         show = showScriptDialog,
         title = stringResource(R.string.wallpaper_env_script),
         onDismissRequest = { showScriptDialog = false },
     ) {
-        TextField(
+        DawnTextField(
             value = draftScript,
             onValueChange = { draftScript = it },
             singleLine = false,
@@ -1418,7 +1396,7 @@ private fun StudioEnvironmentPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(R.string.wallpaper_script_clear),
                 onClick = {
                     draftScript = ""
@@ -1427,25 +1405,25 @@ private fun StudioEnvironmentPanel(
                 },
                 modifier = Modifier.weight(1f),
             )
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(android.R.string.cancel),
                 onClick = { showScriptDialog = false },
                 modifier = Modifier.weight(1f),
             )
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(R.string.wallpaper_script_run),
                 onClick = {
                     session.updateScript(draftScript)
                     showScriptDialog = false
                 },
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                primary = true,
                 modifier = Modifier.weight(1f),
             )
         }
     }
 
     val activeTarget = colorTarget
-    WindowDialog(
+    DawnDialog(
         show = activeTarget != null,
         title = when (activeTarget) {
             ColorPickTarget.SUN_COLOR -> stringResource(R.string.wallpaper_sun_color)
@@ -1482,7 +1460,7 @@ private fun StudioEnvironmentPanel(
                 showPreview = true,
             )
             Spacer(modifier = Modifier.height(12.dp))
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(android.R.string.ok),
                 onClick = {
                     val finished = activeTarget
@@ -1493,7 +1471,7 @@ private fun StudioEnvironmentPanel(
                         session.updateBackground(background, true)
                     }
                 },
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                primary = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

@@ -28,15 +28,14 @@ import io.github.dawncraft.desktopaddons.api.SentenceApi
 import io.github.dawncraft.desktopaddons.appwidget.SentenceAppWidget
 import io.github.dawncraft.desktopaddons.data.Sentence
 import io.github.dawncraft.desktopaddons.data.SentenceWidgetConfig
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
 import io.github.dawncraft.desktopaddons.ui.theme.DawnTheme
 import io.github.dawncraft.desktopaddons.ui.widget.SentenceConfigValidation
 import io.github.dawncraft.desktopaddons.ui.widget.SentenceWidgetEditorContent
 import io.github.dawncraft.desktopaddons.ui.widget.validateSentenceWidgetConfig
 import io.github.dawncraft.desktopaddons.util.toast
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 class AppWidgetConfigActivity : ComponentActivity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
@@ -56,7 +55,7 @@ class AppWidgetConfigActivity : ComponentActivity() {
 
         setContent {
             val uiSettings by AppStorage.uiSettings.collectAsState()
-            DawnTheme(uiSettings = uiSettings) {
+            DawnTheme(uiSettings = uiSettings, transparent = true) {
                 SentenceWidgetConfigDialog(
                     appWidgetId = appWidgetId,
                     onDismiss = { finish() },
@@ -96,7 +95,7 @@ class AppWidgetConfigActivity : ComponentActivity() {
             isLoading = false
         }
 
-        WindowDialog(
+        DawnDialog(
             show = true,
             title = stringResource(R.string.sentence_app_widget_config),
             onDismissRequest = onDismiss,
@@ -116,13 +115,13 @@ class AppWidgetConfigActivity : ComponentActivity() {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                TextButton(
+                DawnDialogButton(
                     text = stringResource(android.R.string.cancel),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                TextButton(
+                DawnDialogButton(
                     text = stringResource(android.R.string.ok),
                     enabled = !isChecking,
                     onClick = {
@@ -140,7 +139,7 @@ class AppWidgetConfigActivity : ComponentActivity() {
                             }
                         }
                     },
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    primary = true,
                     modifier = Modifier.weight(1f),
                 )
             }

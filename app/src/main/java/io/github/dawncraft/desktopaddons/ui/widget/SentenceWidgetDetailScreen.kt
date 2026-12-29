@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -15,22 +17,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.dawncraft.desktopaddons.R
 import io.github.dawncraft.desktopaddons.appwidget.SentenceAppWidget
+import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
+import io.github.dawncraft.desktopaddons.ui.component.DawnTopBarIconButton
+import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.util.toast
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.Pin
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.symbol.Symbol
@@ -47,28 +52,25 @@ fun SentenceWidgetDetailScreen(
     val canPin = SentenceAppWidget.isPinSupported(context)
     var isSubmitting by remember { mutableStateOf(false) }
 
+    val scrollState = rememberScrollState()
+    val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberScreenBackdrop()
+
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            DawnTopAppBar(
                 title = stringResource(R.string.widget_sentence_card_title),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 12.dp),
-                    ) {
-                        Symbol(symbol = MiuixIcons.Symbol.Back, contentDescription = null)
-                    }
-                },
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = scrollState.canScrollBackward,
+                onBack = onBack,
                 actions = {
-                    IconButton(
+                    DawnTopBarIconButton(
+                        symbol = MiuixIcons.Symbol.Refresh,
                         onClick = { viewModel.refreshSentence() },
-                        modifier = Modifier.padding(end = 12.dp),
-                    ) {
-                        Symbol(
-                            symbol = MiuixIcons.Symbol.Refresh,
-                            contentDescription = stringResource(R.string.widget_refresh),
-                        )
-                    }
+                        contentDescription = stringResource(R.string.widget_refresh),
+                        plainModifier = Modifier.padding(end = 12.dp),
+                    )
                 },
             )
         },
@@ -76,10 +78,16 @@ fun SentenceWidgetDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .screenBackdrop(backdrop)
+                .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp)
+                .padding(horizontal = 16.dp),
         ) {
             SentenceWidgetEditorContent(
+                modifier = Modifier
+                    .weight(1f)
+                    .nestedScroll(scrollBehavior.nestedScrollConnection)
+                    .verticalScroll(scrollState)
+                    .padding(top = innerPadding.calculateTopPadding() + 12.dp, bottom = 12.dp),
                 source = state.source,
                 sid = state.sid,
                 sentence = state.sentence,
@@ -88,8 +96,6 @@ fun SentenceWidgetDetailScreen(
                 onSidChange = viewModel::updateSid,
                 previewHeight = 176.dp,
             )
-
-            Spacer(modifier = Modifier.weight(1f))
 
             if (canPin) {
                 Button(

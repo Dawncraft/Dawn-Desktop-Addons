@@ -3,7 +3,6 @@ package io.github.dawncraft.desktopaddons.wallpaper.editor
 import android.content.Context
 import android.graphics.RectF
 import android.view.MotionEvent
-import android.view.SurfaceView
 import dev.romainguy.kotlin.math.Float2
 import dev.romainguy.kotlin.math.Float3
 import io.github.dawncraft.desktopaddons.wallpaper.WallpaperEngine
@@ -40,7 +39,6 @@ class EditorStageController(
     private var gizmoMode: GizmoMode = GizmoMode.MOVE
     private var highlightedAxis: GizmoAxis? = null
     private var cleanPreview: Boolean = false
-    private var capturingThumbnail: Boolean = false
 
     init {
         wallpaperEngine.nodeManager.addNode(gizmoNode)
@@ -108,20 +106,8 @@ class EditorStageController(
         wallpaperEngine.onTouchEvent(event, enforceInteractiveSetting = false)
     }
 
-    suspend fun captureThumbnail(surfaceView: SurfaceView, sceneId: String): String? {
-        return wallpaperEngine.captureThumbnail(
-            surfaceView = surfaceView,
-            sceneId = sceneId,
-            onBeforeCapture = {
-                capturingThumbnail = true
-                wallpaperEngine.activeScene?.let(::updateGizmoVisual)
-            },
-            onAfterCapture = {
-                capturingThumbnail = false
-                wallpaperEngine.activeScene?.let(::updateGizmoVisual)
-            },
-        )
-    }
+    suspend fun captureThumbnail(sceneId: String): String? =
+        wallpaperEngine.captureThumbnail(sceneId, excludedNode = gizmoNode)
 
     fun computeDragTransform(
         target: SceneItem,
@@ -208,7 +194,7 @@ class EditorStageController(
 
     private fun updateGizmoVisual(scene: WallpaperScene) {
         val selected = scene.items.firstOrNull { it.id == selectedItemId }
-        val showGizmo = !cleanPreview && !capturingThumbnail && selected != null && selected.visible
+        val showGizmo = !cleanPreview && selected != null && selected.visible
         gizmoNode.setGizmoState(
             visible = showGizmo,
             mode = gizmoMode,
@@ -223,7 +209,7 @@ class EditorStageController(
 
     private fun updateSelectionRect() {
         val id = selectedItemId
-        if (cleanPreview || capturingThumbnail || id == null) {
+        if (cleanPreview || id == null) {
             if (_selectedScreenRect.value != null) _selectedScreenRect.value = null
             return
         }

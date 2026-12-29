@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -38,25 +40,26 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.R
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnSegmentedTabRow
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
+import io.github.dawncraft.desktopaddons.ui.component.DawnTopBarIconButton
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.wallpaper.data.AssetKind
 import io.github.dawncraft.desktopaddons.wallpaper.data.ImportedAsset
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperAssetImporter
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperPresets
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.CloudFill
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Import
@@ -65,7 +68,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Rename
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 import java.io.File
 
 @Composable
@@ -94,31 +96,36 @@ fun AssetLibraryScreen(
     val localModels = importedAssets.filter { it.kind == AssetKind.MODEL_3D }
     val localImages = importedAssets.filter { it.kind == AssetKind.IMAGE_2D }
     val localVideos = importedAssets.filter { it.kind == AssetKind.VIDEO }
+    val gridState = rememberLazyGridState()
+    val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
 
     Scaffold(
         topBar = {
+            val scrolled = selectedTab == 0 && gridState.canScrollBackward
             DawnTopAppBar(
                 title = stringResource(R.string.wallpaper_asset_library),
                 backdrop = backdrop,
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 12.dp),
-                    ) {
-                        Symbol(symbol = MiuixIcons.Symbol.Back, contentDescription = null)
-                    }
-                },
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = scrolled,
+                onBack = onBack,
                 actions = {
-                    IconButton(
+                    DawnTopBarIconButton(
+                        symbol = MiuixIcons.Symbol.Import,
                         onClick = { showImportDialog = true },
-                        modifier = Modifier.padding(end = 12.dp),
-                    ) {
-                        Symbol(
-                            symbol = MiuixIcons.Symbol.Import,
-                            contentDescription = stringResource(R.string.wallpaper_import),
-                        )
-                    }
+                        contentDescription = stringResource(R.string.wallpaper_import),
+                        plainModifier = Modifier.padding(end = 12.dp),
+                    )
+                },
+                bottomContent = {
+                    DawnSegmentedTabRow(
+                        tabs = tabs,
+                        selectedIndex = selectedTab,
+                        onSelect = { selectedTab = it },
+                        backdrop = backdrop,
+                        isContentScrolled = scrolled,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
                 },
             )
         },
@@ -126,24 +133,22 @@ fun AssetLibraryScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
-                .padding(top = innerPadding.calculateTopPadding())
+                .screenBackdrop(backdrop)
                 .navigationBarsPadding(),
         ) {
-            TabRowWithContour(
-                tabs = tabs,
-                selectedTabIndex = selectedTab,
-                onTabSelected = { selectedTab = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-
             if (selectedTab == 0) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    state = gridState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding() + 6.dp,
+                        bottom = 6.dp,
+                        start = 12.dp,
+                        end = 12.dp,
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -254,10 +259,11 @@ fun AssetLibraryScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(top = innerPadding.calculateTopPadding())
                         .padding(horizontal = 12.dp, vertical = 16.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Card(
+                    DawnCard(
                         modifier = Modifier.fillMaxWidth(),
                         insideMargin = PaddingValues(vertical = 36.dp, horizontal = 16.dp),
                     ) {
@@ -283,12 +289,12 @@ fun AssetLibraryScreen(
             }
         }
 
-        WindowDialog(
+        DawnDialog(
             show = showImportDialog,
             title = stringResource(R.string.wallpaper_import),
             onDismissRequest = { showImportDialog = false },
         ) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            DawnCard(modifier = Modifier.fillMaxWidth()) {
                 ArrowPreference(
                     title = stringResource(R.string.wallpaper_import_live2d),
                     onClick = {
@@ -321,13 +327,13 @@ fun AssetLibraryScreen(
         }
 
         val curAsset = menuAsset
-        WindowDialog(
+        DawnDialog(
             show = showMenuDialog && curAsset != null,
             title = curAsset?.name,
             onDismissRequest = { showMenuDialog = false },
         ) {
             if (curAsset != null) {
-                Card(modifier = Modifier.fillMaxWidth()) {
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
                     ArrowPreference(
                         title = stringResource(R.string.wallpaper_rename),
                         startAction = { ItemIcon(MiuixIcons.Symbol.Rename) },
@@ -351,13 +357,13 @@ fun AssetLibraryScreen(
         }
 
         val curRename = renameAsset
-        WindowDialog(
+        DawnDialog(
             show = showRenameDialog && curRename != null,
             title = stringResource(R.string.wallpaper_rename),
             onDismissRequest = { showRenameDialog = false },
         ) {
             if (curRename != null) {
-                TextField(
+                DawnTextField(
                     value = renameText,
                     onValueChange = { renameText = it },
                     singleLine = true,
@@ -365,13 +371,13 @@ fun AssetLibraryScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(android.R.string.cancel),
                         onClick = { showRenameDialog = false },
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(android.R.string.ok),
                         onClick = {
                             val trimmed = renameText.trim()
@@ -380,7 +386,7 @@ fun AssetLibraryScreen(
                             }
                             showRenameDialog = false
                         },
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                        primary = true,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -391,7 +397,7 @@ fun AssetLibraryScreen(
 
 @Composable
 private fun EmptyAssetCard() {
-    Card(
+    DawnCard(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(vertical = 20.dp, horizontal = 16.dp),
     ) {
@@ -413,7 +419,7 @@ private fun AssetLibraryCard(
     onMoreClick: (() -> Unit)?,
 ) {
     val file = previewPath?.let(::File)?.takeIf { it.isFile }
-    Card(
+    DawnCard(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(10.dp),
     ) {
@@ -478,6 +484,7 @@ private fun AssetLibraryCard(
                     Symbol(
                         symbol = MiuixIcons.Symbol.More,
                         contentDescription = null,
+                        tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp),
                     )
                 }

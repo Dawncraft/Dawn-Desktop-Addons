@@ -87,6 +87,20 @@
     <string name="fragment_wallpaper_editor">Scene Editor</string>
     <string name="wallpaper_apply">Set wallpaper</string>
     <string name="wallpaper_applied">Wallpaper set</string>
+    <string name="wallpaper_restricted">The current user cannot change the wallpaper.</string>
+    <string name="wallpaper_permission_title">Live wallpaper permission required</string>
+    <string name="wallpaper_permission_service">Live wallpaper service</string>
+    <string name="wallpaper_permission_xiaomi">Find “%1$s” under Live wallpaper service, select “Always allow”, then return to preview your wallpaper.</string>
+    <string name="wallpaper_permission_settings">Open settings</string>
+    <string name="wallpaper_preview_unavailable">Couldn’t open the wallpaper preview</string>
+    <string name="wallpaper_preview_help_message">Check the app’s live wallpaper permission or choose “%1$s” in the system wallpaper picker.</string>
+    <string name="wallpaper_permission_check">Check app permissions</string>
+    <string name="wallpaper_open_chooser">Open wallpaper picker</string>
+    <string name="wallpaper_retry_title">Open the wallpaper preview again?</string>
+    <string name="wallpaper_retry_message">We couldn’t check the permission. If you allowed live wallpapers, try again.</string>
+    <string name="wallpaper_retry">Retry</string>
+    <string name="wallpaper_chooser_unavailable">Couldn’t open the wallpaper picker</string>
+    <string name="wallpaper_settings_unavailable">Couldn’t open system settings</string>
     <string name="wallpaper_in_use">Active</string>
     <string name="wallpaper_type_live2d">Live2D</string>
     <string name="wallpaper_type_3d">3D</string>
@@ -161,12 +175,11 @@
     <string name="wallpaper_mode_scale">Scale</string>
     <string name="wallpaper_mode_camera">Camera</string>
     <string name="wallpaper_reset_camera">Reset view</string>
-    <string name="wallpaper_toggle_orientation">Switch portrait / landscape</string>
+    <string name="wallpaper_toggle_orientation">Switch preview orientation</string>
     <string name="wallpaper_preview">Preview</string>
     <string name="wallpaper_exit_preview">Exit preview</string>
     <string name="wallpaper_env_background">Background</string>
     <string name="wallpaper_env_lighting">Lighting</string>
-    <string name="wallpaper_env_canvas">Canvas</string>
     <string name="wallpaper_env_script">Script</string>
     <string name="wallpaper_script_edit">Edit script</string>
     <string name="wallpaper_script_clear">Clear</string>
@@ -174,11 +187,11 @@
     <string name="wallpaper_script_running">Running</string>
     <string name="wallpaper_script_empty">No script attached</string>
     <string name="wallpaper_script_error">Script error</string>
-    <string name="wallpaper_script_hint">JS hooks: onInit(scene), onUpdate(dt, time), onTouch(action, nx, ny, dx, dy), onScroll(x)</string>
-    <string name="wallpaper_orientation">Orientation</string>
-    <string name="wallpaper_portrait">Portrait</string>
-    <string name="wallpaper_landscape">Landscape</string>
+    <string name="wallpaper_script_hint">JS hooks: onInit(scene), onResize(width, height), onUpdate(dt, time), onTouch(action, nx, ny, dx, dy), onScroll(x)</string>
     <string name="wallpaper_camera">Camera</string>
+    <string name="wallpaper_camera_framing">Framing</string>
+    <string name="wallpaper_camera_fit">Fit</string>
+    <string name="wallpaper_camera_cover">Cover</string>
     <string name="wallpaper_distance">Dist</string>
     <string name="wallpaper_camera_fixed">Fixed</string>
     <string name="wallpaper_camera_pan">Pan</string>
@@ -225,6 +238,12 @@
     <string name="widget_loading">Loading...</string>
 
     <string name="fragment_sentence">Sentence list</string>
+    <string-array name="pull_to_refresh_texts">
+        <item>Pull down to refresh</item>
+        <item>Release to refresh</item>
+        <item>Refreshing...</item>
+        <item>Refresh complete</item>
+    </string-array>
     <string name="get_sentences_failed">Failed to load sentences</string>
     <string name="no_more_sentences">No more sentences</string>
     <string name="sentence_detail">Sentence #%d</string>

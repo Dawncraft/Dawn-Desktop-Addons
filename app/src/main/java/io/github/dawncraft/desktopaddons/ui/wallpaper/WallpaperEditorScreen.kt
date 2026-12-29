@@ -3,14 +3,15 @@ package io.github.dawncraft.desktopaddons.ui.wallpaper
 import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.RectF
-import android.view.SurfaceHolder
-import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.AndroidEmbeddedExternalSurface
+import androidx.compose.foundation.AndroidExternalSurface
+import androidx.compose.foundation.AndroidExternalSurfaceScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,7 +23,6 @@ import androidx.compose.foundation.gestures.calculateRotation
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.displayCutoutPadding
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,7 +53,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
@@ -72,6 +71,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,27 +80,26 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.R
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
+import io.github.dawncraft.desktopaddons.ui.theme.LocalLiquidGlassEnabled
 import io.github.dawncraft.desktopaddons.util.toast
-import io.github.dawncraft.desktopaddons.wallpaper.DawnLiveWallpaper
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperAssetImporter
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperLibrary
 import io.github.dawncraft.desktopaddons.wallpaper.editor.EditorStageController
 import io.github.dawncraft.desktopaddons.wallpaper.editor.GizmoMode
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.FloatingToolbar
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.Redo
@@ -110,7 +109,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Undo
 import top.yukonga.miuix.kmp.icon.symbol.Wallpaper
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.window.WindowDialog
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -121,6 +119,7 @@ fun WallpaperEditorScreen(
     onOpenAssetLibrary: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val requestWallpaperChange = rememberWallpaperChangeRequest()
     val configuration = LocalConfiguration.current
     val rootView = LocalView.current
     val density = LocalDensity.current
@@ -130,12 +129,10 @@ fun WallpaperEditorScreen(
     val importedAssets by AppStorage.importedAssetsFlow.collectAsState()
     val wallpaperSettings by AppStorage.wallpaperSettings.collectAsState()
     val isDeviceLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val displayMetrics = context.resources.displayMetrics
-    val devicePortraitAspect = remember(displayMetrics.widthPixels, displayMetrics.heightPixels) {
-        val shortSide = minOf(displayMetrics.widthPixels, displayMetrics.heightPixels).coerceAtLeast(1)
-        val longSide = maxOf(displayMetrics.widthPixels, displayMetrics.heightPixels).coerceAtLeast(1)
-        (shortSide.toFloat() / longSide.toFloat()).coerceIn(0.4f, 0.85f)
-    }
+    val windowSize = LocalWindowInfo.current.containerSize
+    val shortSide = minOf(windowSize.width, windowSize.height).coerceAtLeast(1)
+    val longSide = maxOf(windowSize.width, windowSize.height).coerceAtLeast(1)
+    val devicePortraitAspect = shortSide.toFloat() / longSide
 
     val session = remember(sceneId) {
         EditorSession(WallpaperLibrary.findById(sceneId), initialLandscape = isDeviceLandscape)
@@ -154,7 +151,7 @@ fun WallpaperEditorScreen(
     val selectedScreenRect by stageController.selectedScreenRect.collectAsState()
     val scriptStatus by stageController.scriptStatus.collectAsState()
 
-    var stageSurfaceView by remember { mutableStateOf<SurfaceView?>(null) }
+    var surfaceReady by remember { mutableStateOf(false) }
     var stageSize by remember { mutableStateOf(IntSize.Zero) }
     var isSaving by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
@@ -185,7 +182,7 @@ fun WallpaperEditorScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
-                    if (stageSurfaceView?.holder?.surface?.isValid == true) {
+                    if (surfaceReady) {
                         stageController.wallpaperEngine.start()
                     }
                 }
@@ -222,9 +219,7 @@ fun WallpaperEditorScreen(
         scope.launch {
             isSaving = true
             try {
-                val thumbPath = stageSurfaceView?.let { sv ->
-                    stageController.captureThumbnail(sv, session.scene.id)
-                }
+                val thumbPath = stageController.captureThumbnail(session.scene.id)
                 val toSave = session.scene.copy(thumbnailPath = thumbPath ?: session.scene.thumbnailPath)
                 WallpaperLibrary.saveScene(toSave)
                 session.markSaved(toSave)
@@ -238,7 +233,23 @@ fun WallpaperEditorScreen(
 
     val targetAspect = if (session.previewLandscape) 1f / devicePortraitAspect else devicePortraitAspect
     val horizontalSafeInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
-    val latestCleanPreview by rememberUpdatedState(session.cleanPreview)
+    val initSurface: AndroidExternalSurfaceScope.() -> Unit = {
+        onSurface { surface, width, height ->
+            val engine = stageController.wallpaperEngine
+            engine.attachSurface(surface)
+            engine.resize(width, height)
+            surfaceReady = true
+            if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                engine.start()
+            }
+            surface.onChanged { w, h -> engine.resize(w, h) }
+            surface.onDestroyed {
+                surfaceReady = false
+                engine.stop()
+                engine.detachSurface()
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -302,7 +313,7 @@ fun WallpaperEditorScreen(
                         .background(StudioAccent)
                         .clickable {
                             saveSceneNow(showToast = false) {
-                                DawnLiveWallpaper.setWallpaper(context, session.scene.id)
+                                requestWallpaperChange(session.scene.id)
                             }
                         }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -338,7 +349,7 @@ fun WallpaperEditorScreen(
                         .fillMaxSize()
                         .background(if (session.cleanPreview) StudioBg else Color(0xFF07080B)),
                 ) {
-                    BoxWithConstraints(
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(
@@ -347,66 +358,28 @@ fun WallpaperEditorScreen(
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        val containerAspect = maxWidth.value / maxHeight.value.coerceAtLeast(1f)
-                        val viewfinderModifier = if (session.cleanPreview) {
-                            Modifier.fillMaxSize()
+                        val frame = if (session.cleanPreview) {
+                            Modifier
                         } else {
-                            val fitted = if (containerAspect > targetAspect) {
-                                Modifier.fillMaxHeight().aspectRatio(targetAspect)
-                            } else {
-                                Modifier.fillMaxWidth().aspectRatio(targetAspect)
-                            }
-                            fitted
-                                .clip(RoundedCornerShape(14.dp))
-                                .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(14.dp))
+                            val shape = RoundedCornerShape(14.dp)
+                            Modifier.clip(shape).border(1.dp, Color.White.copy(alpha = 0.16f), shape)
                         }
 
                         Box(
-                            modifier = viewfinderModifier.onSizeChanged { stageSize = it },
+                            modifier = Modifier
+                                .aspectRatio(targetAspect)
+                                .then(frame)
+                                .onSizeChanged { stageSize = it },
                         ) {
-                            AndroidView(
-                                modifier = Modifier.fillMaxSize(),
-                                factory = { ctx ->
-                                    SurfaceView(ctx).apply {
-                                        stageSurfaceView = this
-                                        setOnTouchListener { _, event ->
-                                            if (latestCleanPreview) {
-                                                stageController.dispatchPreviewTouch(event)
-                                                true
-                                            } else {
-                                                false
-                                            }
-                                        }
-                                        holder.addCallback(
-                                            object : SurfaceHolder.Callback {
-                                                override fun surfaceCreated(holder: SurfaceHolder) {
-                                                    stageController.wallpaperEngine.attachSurface(holder.surface)
-                                                    if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                                                        stageController.wallpaperEngine.start()
-                                                    }
-                                                }
-
-                                                override fun surfaceChanged(
-                                                    holder: SurfaceHolder,
-                                                    format: Int,
-                                                    width: Int,
-                                                    height: Int,
-                                                ) {
-                                                    stageController.wallpaperEngine.resize(width, height)
-                                                }
-
-                                                override fun surfaceDestroyed(holder: SurfaceHolder) {
-                                                    stageController.wallpaperEngine.stop()
-                                                    stageController.wallpaperEngine.detachSurface()
-                                                }
-                                            },
-                                        )
-                                    }
-                                },
-                                onRelease = {
-                                    stageSurfaceView = null
-                                },
-                            )
+                            val previewModifier = Modifier.fillMaxSize().pointerInteropFilter { event ->
+                                if (session.cleanPreview) stageController.dispatchPreviewTouch(event)
+                                session.cleanPreview
+                            }
+                            if (LocalLiquidGlassEnabled.current) {
+                                AndroidEmbeddedExternalSurface(modifier = previewModifier, onInit = initSurface)
+                            } else {
+                                AndroidExternalSurface(modifier = previewModifier, onInit = initSurface)
+                            }
 
                             if (!session.cleanPreview) {
                                 Box(
@@ -529,6 +502,11 @@ fun WallpaperEditorScreen(
                                     onClick = stageController::resetCamera,
                                 )
                                 StageIconAction(
+                                    icon = if (session.previewLandscape) EditorIcons.OrientationLandscape else EditorIcons.OrientationPortrait,
+                                    contentDescription = stringResource(R.string.wallpaper_toggle_orientation),
+                                    onClick = { session.previewLandscape = !session.previewLandscape },
+                                )
+                                StageIconAction(
                                     icon = EditorIcons.FullscreenEnter,
                                     contentDescription = stringResource(R.string.wallpaper_preview),
                                     onClick = { session.cleanPreview = true },
@@ -572,12 +550,12 @@ fun WallpaperEditorScreen(
         )
     }
 
-    WindowDialog(
+    DawnDialog(
         show = showRenameDialog,
         title = stringResource(R.string.wallpaper_rename),
         onDismissRequest = { showRenameDialog = false },
     ) {
-        TextField(
+        DawnTextField(
             value = renameText,
             onValueChange = { renameText = it },
             label = stringResource(R.string.wallpaper_scene_name),
@@ -586,32 +564,32 @@ fun WallpaperEditorScreen(
         )
         Spacer(modifier = Modifier.height(16.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(android.R.string.cancel),
                 onClick = { showRenameDialog = false },
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(android.R.string.ok),
                 onClick = {
                     session.rename(renameText)
                     showRenameDialog = false
                 },
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                primary = true,
                 modifier = Modifier.weight(1f),
             )
         }
     }
 
-    WindowDialog(
+    DawnDialog(
         show = showDiscardDialog,
         title = stringResource(R.string.wallpaper_unsaved_title),
         summary = stringResource(R.string.wallpaper_unsaved_msg),
         onDismissRequest = { showDiscardDialog = false },
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(R.string.wallpaper_discard),
                 onClick = {
                     showDiscardDialog = false
@@ -620,13 +598,13 @@ fun WallpaperEditorScreen(
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(R.string.wallpaper_save),
                 onClick = {
                     showDiscardDialog = false
                     saveSceneNow(afterSave = onBack)
                 },
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                primary = true,
                 modifier = Modifier.weight(1f),
             )
         }

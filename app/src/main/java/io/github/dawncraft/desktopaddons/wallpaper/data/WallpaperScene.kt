@@ -71,6 +71,12 @@ enum class CameraControlMode {
 }
 
 @Serializable
+enum class CameraFitMode {
+    FIT,
+    COVER,
+}
+
+@Serializable
 data class SceneCamera(
     val distance: Float = 3.8f,
     val yaw: Float = 0f,
@@ -79,6 +85,7 @@ data class SceneCamera(
     val mode: CameraControlMode = CameraControlMode.ORBIT,
     val scrollRange: Float = 0.20f,
     val gyroRange: Float = 0.18f,
+    val fitMode: CameraFitMode = CameraFitMode.FIT,
 )
 
 @Serializable

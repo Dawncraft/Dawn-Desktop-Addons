@@ -152,7 +152,7 @@ class WallpaperScriptHost(
         paused = pause
     }
 
-    fun dispatchFrame(dtSec: Float) {
+    fun dispatchFrame(dtSec: Float, width: Int, height: Int) {
         if (paused || closed.get() || !initialized.get()) return
         val sb = sandbox ?: return
         if (!tickBusy.compareAndSet(false, true)) return
@@ -164,7 +164,7 @@ class WallpaperScriptHost(
         val elapsed = elapsedSec
         sb.scope.launch {
             try {
-                sb.evaluateUnit("__dawnTick($dtSec, $elapsed, $hour, $minute, $second);", timeoutMillis = 60L)
+                sb.evaluateUnit("__dawnTick($dtSec, $elapsed, $hour, $minute, $second, $width, $height);", timeoutMillis = 60L)
             } catch (t: Throwable) {
                 publishStatus(error = t.message ?: t.javaClass.simpleName)
             } finally {
@@ -225,7 +225,12 @@ class WallpaperScriptHost(
 
     companion object {
         private val BRIDGE_JS = """
-            function __dawnTick(dt, elapsed, hour, minute, second) {
+            function __dawnTick(dt, elapsed, hour, minute, second, width, height) {
+                if (typeof onResize === 'function' && (width !== __dawnTick.width || height !== __dawnTick.height)) {
+                    __dawnTick.width = width;
+                    __dawnTick.height = height;
+                    onResize(width, height);
+                }
                 if (typeof onUpdate === 'function') {
                     onUpdate(dt, { elapsed: elapsed, hour: hour, minute: minute, second: second });
                 }

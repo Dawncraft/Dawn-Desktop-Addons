@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -28,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -46,21 +48,23 @@ import io.github.dawncraft.desktopaddons.data.AppThemeStyle
 import io.github.dawncraft.desktopaddons.data.UiSettings
 import io.github.dawncraft.desktopaddons.service.PrivilegeProvider
 import io.github.dawncraft.desktopaddons.service.PrivilegeStatus
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnDropdownPreference
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.ui.wallpaper.WallpaperPreferences
 import io.github.dawncraft.desktopaddons.util.formatFileSize
 import io.github.dawncraft.desktopaddons.util.openUrl
 import io.github.dawncraft.desktopaddons.util.toast
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
@@ -83,8 +87,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Unlock
 import top.yukonga.miuix.kmp.icon.symbol.Update
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun SettingsTabScreen(
@@ -161,6 +163,8 @@ fun SettingsTabScreen(
         }
     }
     val supportsLiquidGlass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val listState = rememberLazyListState()
+    val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
 
     Scaffold(
@@ -168,13 +172,17 @@ fun SettingsTabScreen(
             DawnTopAppBar(
                 title = stringResource(R.string.tab_settings),
                 backdrop = backdrop,
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+                .screenBackdrop(backdrop)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 8.dp,
                 bottom = bottomPadding + 28.dp,
@@ -185,7 +193,7 @@ fun SettingsTabScreen(
         ) {
             item {
                 SmallTitle(text = stringResource(R.string.settings_user))
-                Card(modifier = Modifier.fillMaxWidth()) {
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
                     ArrowPreference(
                         title = if (state.isLoggedIn) state.username else stringResource(R.string.user_not_log_in),
                         summary = stringResource(
@@ -201,8 +209,8 @@ fun SettingsTabScreen(
 
             item {
                 SmallTitle(text = stringResource(R.string.settings_appearance))
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    WindowDropdownPreference(
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
+                    DawnDropdownPreference(
                         items = themeStyleLabels,
                         selectedIndex = uiSettings.themeStyle.ordinal,
                         title = stringResource(R.string.theme_style),
@@ -213,7 +221,7 @@ fun SettingsTabScreen(
                             }
                         },
                     )
-                    WindowDropdownPreference(
+                    DawnDropdownPreference(
                         items = darkModeLabels,
                         selectedIndex = uiSettings.darkMode.ordinal,
                         title = stringResource(R.string.dark_mode),
@@ -244,7 +252,7 @@ fun SettingsTabScreen(
                             startAction = { ItemIcon(MiuixIcons.Symbol.Background) },
                         )
                     }
-                    WindowDropdownPreference(
+                    DawnDropdownPreference(
                         items = navStyleLabels,
                         selectedIndex = if (uiSettings.floatingNavBar) 0 else 1,
                         title = stringResource(R.string.nav_bar_style),
@@ -253,7 +261,7 @@ fun SettingsTabScreen(
                             AppStorage.updateUiSettings { it.copy(floatingNavBar = index == 0) }
                         },
                     )
-                    WindowDropdownPreference(
+                    DawnDropdownPreference(
                         items = transitionLabels,
                         selectedIndex = uiSettings.pageTransition.ordinal,
                         title = stringResource(R.string.page_transition),
@@ -274,7 +282,7 @@ fun SettingsTabScreen(
 
             item {
                 SmallTitle(text = stringResource(R.string.settings_home_widgets))
-                Card(modifier = Modifier.fillMaxWidth()) {
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
                     ArrowPreference(
                         title = stringResource(R.string.widget_open_sentences),
                         startAction = { ItemIcon(MiuixIcons.Symbol.Notes) },
@@ -285,7 +293,7 @@ fun SettingsTabScreen(
 
             item {
                 SmallTitle(text = stringResource(R.string.settings_lock_screen_widgets))
-                Card(modifier = Modifier.fillMaxWidth()) {
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
                     ArrowPreference(
                         title = stringResource(R.string.notification_policy_access_permission),
                         summary = stringResource(
@@ -315,7 +323,7 @@ fun SettingsTabScreen(
 
             item {
                 SmallTitle(text = stringResource(R.string.settings_quick_tiles))
-                Card(modifier = Modifier.fillMaxWidth()) {
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
                     SwitchPreference(
                         checked = state.fifthGTileEnabled,
                         onCheckedChange = { viewModel.setFifthGTile(context, it) },
@@ -335,8 +343,8 @@ fun SettingsTabScreen(
 
             item {
                 SmallTitle(text = stringResource(R.string.settings_environment))
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    WindowDropdownPreference(
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
+                    DawnDropdownPreference(
                         items = privilegeProviderLabels,
                         selectedIndex = privilegeProviders.indexOf(state.privilegeProvider),
                         title = stringResource(R.string.privilege_provider),
@@ -373,7 +381,7 @@ fun SettingsTabScreen(
 
             item {
                 SmallTitle(text = stringResource(R.string.settings_about))
-                Card(modifier = Modifier.fillMaxWidth()) {
+                DawnCard(modifier = Modifier.fillMaxWidth()) {
                     val versionPrefix = stringResource(R.string.version, state.versionName)
                     val (updateTitle, updateSummary) = when (val status = state.updateStatus) {
                         UpdateStatus.Checking ->
@@ -424,33 +432,33 @@ fun SettingsTabScreen(
             }
         }
 
-        WindowDialog(
+        DawnDialog(
             show = showLogoutDialog,
             title = stringResource(R.string.settings_user),
             summary = stringResource(R.string.user_logout_confirm),
             onDismissRequest = { showLogoutDialog = false },
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {
-                TextButton(
+                DawnDialogButton(
                     text = stringResource(android.R.string.cancel),
                     onClick = { showLogoutDialog = false },
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                TextButton(
+                DawnDialogButton(
                     text = stringResource(android.R.string.ok),
                     onClick = {
                         showLogoutDialog = false
                         viewModel.logout()
                     },
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    primary = true,
                     modifier = Modifier.weight(1f),
                 )
             }
         }
 
         val info = updateDialogInfo
-        WindowDialog(
+        DawnDialog(
             show = showUpdateDialog && info != null,
             title = info?.let {
                 "${stringResource(R.string.get_update)} ${stringResource(R.string.has_update, it.version)}"
@@ -483,19 +491,19 @@ fun SettingsTabScreen(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(R.string.update_dialog_ignore),
                         onClick = { showUpdateDialog = false },
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(R.string.update_dialog_download),
                         onClick = {
                             context.openUrl(info.downloadUrl)
                             showUpdateDialog = false
                         },
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                        primary = true,
                         modifier = Modifier.weight(1f),
                     )
                 }

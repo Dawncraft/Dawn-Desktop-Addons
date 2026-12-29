@@ -1,10 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
 <notices>
     <notice>
+        <name>Accompanist Drawable Painter</name>
+        <url>https://github.com/google/accompanist</url>
+        <copyright>Copyright 2021 The Android Open Source Project</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
         <name>Android Jetpack &amp; Compose</name>
         <url>https://github.com/androidx/androidx</url>
         <copyright>Copyright The Android Open Source Project</copyright>
         <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>c-vector</name>
+        <url>https://github.com/eteran/c-vector</url>
+        <copyright>Copyright (c) 2015 Evan Teran</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>Coil</name>
+        <url>https://github.com/coil-kt/coil</url>
+        <copyright>Copyright 2026 Coil Contributors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Compose Multiplatform</name>
+        <url>https://github.com/JetBrains/compose-multiplatform</url>
+        <copyright>Copyright JetBrains s.r.o. and contributors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Delaunator</name>
+        <url>https://github.com/mapbox/delaunator</url>
+        <copyright>Copyright (c) Mapbox</copyright>
+        <license>ISC License</license>
+    </notice>
+    <notice>
+        <name>Delaunator-Kt</name>
+        <url>https://github.com/ygdrasil-io/Delaunator-Kt</url>
+        <copyright>Copyright (c) 2020 Alexandre Mommers</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>delaunator-sharp</name>
+        <url>https://github.com/nol1fe/delaunator-sharp</url>
+        <copyright>Copyright (c) 2019 Patryk Grech</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>Earcut</name>
+        <url>https://github.com/mapbox/earcut</url>
+        <copyright>Copyright (c) Mapbox</copyright>
+        <license>ISC License</license>
+    </notice>
+    <notice>
+        <name>earcut-kotlin-multiplatform</name>
+        <url>https://github.com/Monkey-Maestro/earcut-kotlin-multiplatform</url>
+        <copyright>Copyright (c) 2020 urbanistic</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>Google Filament</name>
+        <url>https://github.com/google/filament</url>
+        <copyright>Copyright 2015-2026 Google LLC</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Guava (ListenableFuture)</name>
+        <url>https://github.com/google/guava</url>
+        <copyright>Copyright (C) 2007 The Guava Authors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>JetBrains Annotations</name>
+        <url>https://github.com/JetBrains/java-annotations</url>
+        <copyright>Copyright 2000-2021 JetBrains s.r.o.</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>JSpecify</name>
+        <url>https://github.com/jspecify/jspecify</url>
+        <copyright>Copyright 2018-2020 The JSpecify Authors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Kotlin</name>
+        <url>https://github.com/JetBrains/kotlin</url>
+        <copyright>Copyright JetBrains s.r.o. and contributors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>kotlin-math</name>
+        <url>https://github.com/romainguy/kotlin-math</url>
+        <copyright>Copyright (C) 2017 Romain Guy</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>kotlinx.collections.immutable</name>
+        <url>https://github.com/Kotlin/kotlinx.collections.immutable</url>
+        <copyright>Copyright 2016-2026 JetBrains s.r.o.</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>kotlinx.coroutines</name>
+        <url>https://github.com/Kotlin/kotlinx.coroutines</url>
+        <copyright>Copyright JetBrains s.r.o. and contributors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>kotlinx.serialization</name>
+        <url>https://github.com/Kotlin/kotlinx.serialization</url>
+        <copyright>Copyright JetBrains s.r.o. and contributors</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>libsu</name>
+        <url>https://github.com/topjohnwu/libsu</url>
+        <copyright>Copyright 2024 John "topjohnwu" Wu</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Material Color Utilities</name>
+        <url>https://github.com/material-foundation/material-color-utilities</url>
+        <copyright>Copyright 2021 Google LLC</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>MaterialKolor</name>
+        <url>https://github.com/jordond/MaterialKolor</url>
+        <copyright>Copyright (c) 2026 Jordon de Hoog</copyright>
+        <license>MIT License</license>
     </notice>
     <notice>
         <name>Miuix</name>
@@ -15,31 +141,67 @@
     <notice>
         <name>MMKV</name>
         <url>https://github.com/Tencent/MMKV</url>
-        <copyright>Copyright Tencent</copyright>
+        <copyright>Copyright (C) 2018 THL A29 Limited, a Tencent company. All rights reserved.</copyright>
         <license>BSD 3-Clause License</license>
     </notice>
     <notice>
-        <name>Google Filament</name>
-        <url>https://github.com/google/filament</url>
-        <copyright>Copyright Google LLC</copyright>
+        <name>OkHttp</name>
+        <url>https://github.com/lysine-dev/okhttp</url>
+        <copyright>Copyright 2019 Square, Inc.</copyright>
         <license>Apache License 2.0</license>
     </notice>
     <notice>
-        <name>OkHttp</name>
-        <url>https://github.com/square/okhttp</url>
-        <copyright>Copyright Square, Inc.</copyright>
+        <name>Okio</name>
+        <url>https://github.com/lysine-dev/okio</url>
+        <copyright>Copyright 2013 Square, Inc.</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Poko Annotations</name>
+        <url>https://github.com/drewhamilton/Poko</url>
+        <copyright>Copyright 2020 Drew Hamilton</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>QuickJS</name>
+        <url>https://github.com/bellard/quickjs</url>
+        <copyright>Copyright (c) 2017-2021 Fabrice Bellard and Charlie Gordon</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>quickjs-kt</name>
+        <url>https://github.com/dokar3/quickjs-kt</url>
+        <copyright>Copyright 2024 dokar3</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Reorderable</name>
+        <url>https://github.com/Calvin-LL/Reorderable</url>
+        <copyright>Copyright 2023 Calvin Liang</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>Sceneform SDK for Android</name>
+        <url>https://github.com/google-ar/sceneform-android-sdk</url>
+        <copyright>Copyright 2018 Google LLC</copyright>
+        <license>Apache License 2.0</license>
+    </notice>
+    <notice>
+        <name>SceneView</name>
+        <url>https://github.com/sceneview/sceneview</url>
+        <copyright>Copyright 2021-2026 The SceneView Authors</copyright>
         <license>Apache License 2.0</license>
     </notice>
     <notice>
         <name>Shizuku API</name>
         <url>https://github.com/RikkaApps/Shizuku-API</url>
-        <copyright>Copyright RikkaW</copyright>
+        <copyright>Copyright (c) 2021 RikkaW</copyright>
         <license>MIT License</license>
     </notice>
     <notice>
-        <name>libsu</name>
-        <url>https://github.com/topjohnwu/libsu</url>
-        <copyright>Copyright topjohnwu</copyright>
-        <license>Apache License 2.0</license>
+        <name>twolinks</name>
+        <url>https://github.com/radcli14/twolinks</url>
+        <copyright>Copyright (c) 2022 radcli14</copyright>
+        <license>MIT License</license>
     </notice>
 </notices>

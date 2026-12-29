@@ -1,6 +1,7 @@
 import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.ui.wallpaper.EditorSession
 import io.github.dawncraft.desktopaddons.wallpaper.data.AssetKind
+import io.github.dawncraft.desktopaddons.wallpaper.data.CameraFitMode
 import io.github.dawncraft.desktopaddons.wallpaper.data.ImportedAsset
 import io.github.dawncraft.desktopaddons.wallpaper.data.Live2DItem
 import io.github.dawncraft.desktopaddons.wallpaper.data.Model3DItem
@@ -40,6 +41,29 @@ class WallpaperSceneUnitTest {
         val encoded = AppStorage.json.encodeToString(original)
         val decoded = AppStorage.json.decodeFromString<WallpaperScene>(encoded)
         assertEquals(original, decoded)
+    }
+
+    @Test
+    fun cameraFramingIsSavedAndUndoableWhilePreviewOrientationIsTemporary() {
+        val legacy = """{"id":"old","name":"Old","camera":{"fov":38.0}}"""
+        val scene = AppStorage.json.decodeFromString<WallpaperScene>(legacy)
+        assertEquals(CameraFitMode.FIT, scene.camera.fitMode)
+        val session = EditorSession(scene)
+        session.previewLandscape = true
+        assertFalse(session.isDirty)
+        assertFalse(session.canUndo)
+
+        session.updateCamera(scene.camera.copy(fitMode = CameraFitMode.COVER), commit = true)
+        val saved = AppStorage.json.encodeToString(session.scene)
+        val restored = EditorSession(AppStorage.json.decodeFromString<WallpaperScene>(saved))
+        assertEquals(CameraFitMode.COVER, restored.scene.camera.fitMode)
+        assertFalse(restored.previewLandscape)
+
+        session.undo()
+        assertEquals(scene, session.scene)
+        assertTrue(session.previewLandscape)
+        session.redo()
+        assertEquals(restored.scene, session.scene)
     }
 
     @Test

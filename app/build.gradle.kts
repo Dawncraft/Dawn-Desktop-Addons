@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.dawncraft.desktopaddons"
         minSdk = 24
         targetSdk = 36
-        versionCode = 32
-        versionName = "5.0.1"
+        versionCode = 33
+        versionName = "5.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")

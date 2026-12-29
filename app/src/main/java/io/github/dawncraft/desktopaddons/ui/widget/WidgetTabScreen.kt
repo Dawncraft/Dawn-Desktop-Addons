@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,12 +33,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.dawncraft.desktopaddons.R
 import io.github.dawncraft.desktopaddons.data.Sentence
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
-import top.yukonga.miuix.kmp.basic.Card
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
@@ -47,6 +50,8 @@ fun WidgetTabScreen(
     viewModel: WidgetViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    val listState = rememberLazyListState()
+    val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
 
     Scaffold(
@@ -54,13 +59,17 @@ fun WidgetTabScreen(
             DawnTopAppBar(
                 title = stringResource(R.string.tab_widgets),
                 backdrop = backdrop,
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+                .screenBackdrop(backdrop)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 12.dp,
                 bottom = bottomPadding + 24.dp,
@@ -70,7 +79,7 @@ fun WidgetTabScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Card(
+                DawnCard(
                     modifier = Modifier.fillMaxWidth(),
                     insideMargin = PaddingValues(12.dp),
                     pressFeedbackType = PressFeedbackType.Sink,

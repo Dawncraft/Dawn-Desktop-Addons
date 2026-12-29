@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -43,25 +45,25 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.R
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
 import io.github.dawncraft.desktopaddons.ui.component.DawnFloatingActionButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
+import io.github.dawncraft.desktopaddons.ui.component.DawnTopBarIconButton
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
-import io.github.dawncraft.desktopaddons.wallpaper.DawnLiveWallpaper
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.wallpaper.data.SceneBackground
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperLibrary
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperScene
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.Copy
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Folder
@@ -75,7 +77,6 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
-import top.yukonga.miuix.kmp.window.WindowDialog
 import java.io.File
 
 @Composable
@@ -85,6 +86,7 @@ fun WallpaperTabScreen(
     onOpenAssetLibrary: () -> Unit,
 ) {
     val context = LocalContext.current
+    val requestWallpaperChange = rememberWallpaperChangeRequest()
     val defaultNewName = stringResource(R.string.wallpaper_new_scene)
     var menuScene by remember { mutableStateOf<WallpaperScene?>(null) }
     var showMenuDialog by remember { mutableStateOf(false) }
@@ -107,19 +109,19 @@ fun WallpaperTabScreen(
     )
 
     val currentMenu = menuScene
-    WindowDialog(
+    DawnDialog(
         show = showMenuDialog && currentMenu != null,
         title = currentMenu?.name,
         onDismissRequest = { showMenuDialog = false },
     ) {
         if (currentMenu != null) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            DawnCard(modifier = Modifier.fillMaxWidth()) {
                 ArrowPreference(
                     title = stringResource(R.string.wallpaper_apply),
                     startAction = { ItemIcon(EditorIcons.Wallpaper) },
                     onClick = {
                         showMenuDialog = false
-                        DawnLiveWallpaper.setWallpaper(context, currentMenu.id)
+                        requestWallpaperChange(currentMenu.id)
                     },
                 )
                 ArrowPreference(
@@ -157,13 +159,13 @@ fun WallpaperTabScreen(
     }
 
     val currentRename = renameTarget
-    WindowDialog(
+    DawnDialog(
         show = showRenameDialog && currentRename != null,
         title = stringResource(R.string.wallpaper_rename),
         onDismissRequest = { showRenameDialog = false },
     ) {
         if (currentRename != null) {
-            TextField(
+            DawnTextField(
                 value = renameText,
                 onValueChange = { renameText = it },
                 label = stringResource(R.string.wallpaper_scene_name),
@@ -172,13 +174,13 @@ fun WallpaperTabScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                TextButton(
+                DawnDialogButton(
                     text = stringResource(android.R.string.cancel),
                     onClick = { showRenameDialog = false },
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                TextButton(
+                DawnDialogButton(
                     text = stringResource(android.R.string.ok),
                     onClick = {
                         val trimmed = renameText.trim()
@@ -187,7 +189,7 @@ fun WallpaperTabScreen(
                         }
                         showRenameDialog = false
                     },
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    primary = true,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -206,6 +208,8 @@ fun WallpaperScreen(
 ) {
     val scenes by WallpaperLibrary.scenesFlow.collectAsState(initial = WallpaperLibrary.getAllScenes())
     val activeSceneId by AppStorage.activeSceneIdFlow.collectAsState()
+    val gridState = rememberLazyGridState()
+    val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
     var showSettingsSheet by remember { mutableStateOf(false) }
 
@@ -215,31 +219,24 @@ fun WallpaperScreen(
             DawnTopAppBar(
                 title = stringResource(R.string.activity_wallpaper),
                 backdrop = backdrop,
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.padding(start = 12.dp),
-                        ) {
-                            Symbol(symbol = MiuixIcons.Symbol.Back, contentDescription = null)
-                        }
-                    }
-                },
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = gridState.canScrollBackward,
+                onBack = onBack,
                 actions = {
                     if (onOpenAssetLibrary != null) {
-                        IconButton(onClick = onOpenAssetLibrary) {
-                            Symbol(
-                                symbol = MiuixIcons.Symbol.Folder,
-                                contentDescription = stringResource(R.string.wallpaper_asset_library),
-                            )
-                        }
+                        DawnTopBarIconButton(
+                            symbol = MiuixIcons.Symbol.Folder,
+                            onClick = onOpenAssetLibrary,
+                            contentDescription = stringResource(R.string.wallpaper_asset_library),
+                        )
+                        if (backdrop != null) Spacer(Modifier.width(8.dp))
                     }
-                    IconButton(
+                    DawnTopBarIconButton(
+                        symbol = MiuixIcons.Symbol.Settings,
                         onClick = { showSettingsSheet = true },
-                        modifier = Modifier.padding(end = 12.dp),
-                    ) {
-                        Symbol(symbol = MiuixIcons.Symbol.Settings, contentDescription = null)
-                    }
+                        contentDescription = stringResource(R.string.wallpaper_settings_title),
+                        plainModifier = Modifier.padding(end = 12.dp),
+                    )
                 },
             )
         },
@@ -261,9 +258,11 @@ fun WallpaperScreen(
     ) { innerPadding ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            state = gridState,
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+                .screenBackdrop(backdrop)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 12.dp,
                 bottom = bottomPadding + if (onCreateScene != null) 80.dp else 12.dp,
@@ -305,7 +304,7 @@ private fun SceneGridCard(
     }
     val thumbFile = scene.thumbnailPath?.let(::File)?.takeIf { it.isFile }
 
-    Card(
+    DawnCard(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(10.dp),
         pressFeedbackType = PressFeedbackType.Sink,
@@ -390,6 +389,7 @@ private fun SceneGridCard(
                     Symbol(
                         symbol = MiuixIcons.Symbol.More,
                         contentDescription = null,
+                        tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(16.dp),
                     )
                 }

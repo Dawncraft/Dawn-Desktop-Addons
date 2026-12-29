@@ -6,26 +6,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.dawncraft.desktopaddons.R
 import io.github.dawncraft.desktopaddons.data.loadLicenses
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
+import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.util.openUrl
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
@@ -34,23 +34,27 @@ fun LicensesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val notices = remember(context) { context.loadLicenses() }
 
+    val listState = rememberLazyListState()
+    val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberScreenBackdrop()
+
     Scaffold(
         topBar = {
-            SmallTopAppBar(
+            DawnTopAppBar(
                 title = stringResource(R.string.library_licenses),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 12.dp),
-                    ) {
-                        Symbol(symbol = MiuixIcons.Symbol.Back, contentDescription = null)
-                    }
-                },
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = listState.canScrollBackward,
+                onBack = onBack,
             )
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .screenBackdrop(backdrop)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 8.dp,
                 bottom = innerPadding.calculateBottomPadding() + 24.dp,
@@ -60,7 +64,7 @@ fun LicensesScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(notices, key = { it.name }) { notice ->
-                Card(
+                DawnCard(
                     modifier = Modifier.fillMaxWidth(),
                     insideMargin = PaddingValues(16.dp),
                     pressFeedbackType = PressFeedbackType.Sink,

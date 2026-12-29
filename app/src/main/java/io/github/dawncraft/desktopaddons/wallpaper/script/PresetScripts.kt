@@ -39,6 +39,16 @@ internal object PresetScripts {
         let manualRain = false;
         let lastTapTime = -1;
 
+        function onResize(width, height) {
+            const aspect = width / height;
+            const scale = Math.min(1, 1 / aspect);
+            const x = -Math.min(0.43 - 0.08 * scale, aspect * 0.55);
+            const y = Math.min(0.365, 0.28 / aspect);
+            scene.setNodeTransform(ITEM, 'word_zao', x, y, 0.08, 0, 0, 0, scale);
+            scene.setNodeTransform(ITEM, 'word_an', x + 0.035 * scale, y - 0.134 * scale, 0.08, 0, 0, 0, scale);
+            scene.setNodeTransform(ITEM, 'word_dot', x + 0.0925 * scale, y - 0.1625 * scale, 0.08, 0, 0, 0, scale);
+        }
+
         function setWordsAlpha(a0, a1, a2) {
             scene.setNodeOpacity(ITEM, 'word_zao', a0);
             scene.setNodeOpacity(ITEM, 'word_an', a1);

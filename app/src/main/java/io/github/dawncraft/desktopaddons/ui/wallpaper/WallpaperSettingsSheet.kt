@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,17 +16,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.R
+import io.github.dawncraft.desktopaddons.ui.component.DawnBottomSheet
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnDropdownPreference
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Panorama
 import top.yukonga.miuix.kmp.icon.symbol.Surround
 import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import kotlin.math.roundToInt
 
 private val FpsOptions = listOf(20, 30, 60)
@@ -39,17 +36,12 @@ fun WallpaperSettingsSheet(
     show: Boolean,
     onDismissRequest: () -> Unit,
 ) {
-    WindowBottomSheet(
+    DawnBottomSheet(
         show = show,
         title = stringResource(R.string.wallpaper_settings_title),
         onDismissRequest = onDismissRequest,
-    ) {
-        WallpaperPreferences(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 16.dp),
-        )
+    ) { modifier ->
+        WallpaperPreferences(modifier = modifier.padding(bottom = 16.dp))
     }
 }
 
@@ -71,7 +63,7 @@ fun WallpaperPreferences(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        DawnCard(modifier = Modifier.fillMaxWidth()) {
             SwitchPreference(
                 checked = settings.touchInteractive,
                 onCheckedChange = { enabled ->
@@ -116,8 +108,8 @@ fun WallpaperPreferences(modifier: Modifier = Modifier) {
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            WindowDropdownPreference(
+        DawnCard(modifier = Modifier.fillMaxWidth()) {
+            DawnDropdownPreference(
                 items = fpsLabels,
                 selectedIndex = fpsIndex,
                 title = stringResource(R.string.wallpaper_target_fps),

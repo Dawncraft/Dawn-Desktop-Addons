@@ -4,22 +4,25 @@ import kotlinx.serialization.Serializable
 import top.yukonga.miuix.kmp.nav.core.NavKey
 
 @Serializable
-data object MainTabsRoute : NavKey
+sealed interface AppRoute : NavKey
 
 @Serializable
-data object SentenceWidgetDetailRoute : NavKey
+data object MainTabsRoute : AppRoute
 
 @Serializable
-data object SentenceRoute : NavKey
+data object SentenceWidgetDetailRoute : AppRoute
 
 @Serializable
-data object LoginRoute : NavKey
+data object SentenceRoute : AppRoute
 
 @Serializable
-data class WallpaperEditorRoute(val sceneId: String) : NavKey
+data object LoginRoute : AppRoute
 
 @Serializable
-data object AssetLibraryRoute : NavKey
+data class WallpaperEditorRoute(val sceneId: String) : AppRoute
 
 @Serializable
-data object LicensesRoute : NavKey
+data object AssetLibraryRoute : AppRoute
+
+@Serializable
+data object LicensesRoute : AppRoute

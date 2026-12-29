@@ -38,17 +38,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.dawncraft.desktopaddons.R
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.util.toast
 import io.github.dawncraft.desktopaddons.wallpaper.data.ImportedAsset
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperAssetImporter
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.window.WindowDialog
 import kotlin.math.roundToInt
 
 val StudioBg = Color(0xFF0B0C10)
@@ -348,12 +347,12 @@ internal fun NumericFieldBox(
         }
     }
 
-    WindowDialog(
+    DawnDialog(
         show = showInput,
         title = axis,
         onDismissRequest = { showInput = false },
     ) {
-        TextField(
+        DawnTextField(
             value = textInput,
             onValueChange = { textInput = it },
             singleLine = true,
@@ -362,13 +361,13 @@ internal fun NumericFieldBox(
         )
         Spacer(modifier = Modifier.height(14.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(android.R.string.cancel),
                 onClick = { showInput = false },
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(12.dp))
-            TextButton(
+            DawnDialogButton(
                 text = stringResource(android.R.string.ok),
                 onClick = {
                     textInput.trim().toFloatOrNull()?.let { parsed ->
@@ -376,7 +375,7 @@ internal fun NumericFieldBox(
                     }
                     showInput = false
                 },
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                primary = true,
                 modifier = Modifier.weight(1f),
             )
         }

@@ -3,14 +3,11 @@ package io.github.dawncraft.desktopaddons.wallpaper
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.service.wallpaper.WallpaperService
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import io.github.dawncraft.desktopaddons.AppStorage
-import io.github.dawncraft.desktopaddons.R
-import io.github.dawncraft.desktopaddons.util.toast
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperLibrary
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperScene
 
@@ -27,7 +24,11 @@ class DawnLiveWallpaper : WallpaperService() {
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
-            if (!isPreview) activeEngines.add(this)
+            if (isPreview) {
+                preview?.started = true
+            } else {
+                activeEngines.add(this)
+            }
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder) {
@@ -49,7 +50,7 @@ class DawnLiveWallpaper : WallpaperService() {
         override fun onVisibilityChanged(visible: Boolean) {
             super.onVisibilityChanged(visible)
             if (visible) {
-                applyPreviewScene(applicationContext)
+                if (!isPreview) applyPreviewScene(applicationContext)
                 syncFromStorage()
                 engine?.start()
             } else {
@@ -98,54 +99,60 @@ class DawnLiveWallpaper : WallpaperService() {
         }
     }
 
+    private class Preview(val sceneId: String, val wallpaperIds: Pair<Int, Int>, val chooser: Boolean) {
+        var started = false
+    }
+
     companion object {
         private val activeEngines = mutableSetOf<SceneWallpaperEngine>()
-        private var previewSceneId: String? = null
-        private var previewWallpaperIds: Pair<Int, Int>? = null
+        private var preview: Preview? = null
+
+        val isHomeWallpaperActive: Boolean
+            get() = activeEngines.any { it.isHomeWallpaper }
 
         fun getPreviewScene(): WallpaperScene =
-            WallpaperLibrary.findById(previewSceneId ?: AppStorage.activeSceneId)
+            WallpaperLibrary.findById(preview?.sceneId ?: AppStorage.activeSceneId)
 
         fun applyScene(sceneId: String) {
-            previewSceneId = null
+            preview = null
             AppStorage.activeSceneId = sceneId
             activeEngines.forEach { if (it.isVisible) it.syncFromStorage() }
         }
 
-        private fun applyPreviewScene(context: Context) {
-            val sceneId = previewSceneId ?: return
-            if (getWallpaperIds(context) != previewWallpaperIds) applyScene(sceneId)
+        fun beginPreview(context: Context, sceneId: String, chooser: Boolean) {
+            preview = Preview(sceneId, getWallpaperIds(context), chooser)
         }
 
-        fun endPreview(context: Context) {
-            applyPreviewScene(context)
-            previewSceneId = null
+        fun endPreview(context: Context): Boolean {
+            val current = preview ?: return true
+            val applied = applyPreviewScene(context)
+            preview = null
+            return applied || current.started || current.chooser
+        }
+
+        private fun applyPreviewScene(context: Context): Boolean {
+            val current = preview ?: return false
+            val ids = getWallpaperIds(context)
+            if (ids == current.wallpaperIds) return false
+            if (current.chooser && !isSelected(context, current.wallpaperIds, ids)) return false
+            applyScene(current.sceneId)
+            return true
+        }
+
+        private fun isSelected(context: Context, before: Pair<Int, Int>, after: Pair<Int, Int>): Boolean {
+            val manager = WallpaperManager.getInstance(context)
+            val component = ComponentName(context, DawnLiveWallpaper::class.java)
+            if (before.first != after.first && (isHomeWallpaperActive || manager.wallpaperInfo?.component == component)) {
+                return true
+            }
+            return before.second != after.second && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                manager.getWallpaperInfo(WallpaperManager.FLAG_LOCK)?.component == component
         }
 
         private fun getWallpaperIds(context: Context): Pair<Int, Int> {
             val manager = WallpaperManager.getInstance(context)
             return manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM) to
                 manager.getWallpaperId(WallpaperManager.FLAG_LOCK)
-        }
-
-        fun setWallpaper(context: Context, sceneId: String) {
-            if (activeEngines.any { it.isHomeWallpaper }) {
-                applyScene(sceneId)
-                context.toast(R.string.wallpaper_applied)
-                return
-            }
-
-            previewSceneId = sceneId
-            previewWallpaperIds = getWallpaperIds(context)
-            val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
-                putExtra(
-                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                    ComponentName(context, DawnLiveWallpaper::class.java),
-                )
-            }
-            runCatching { context.startActivity(intent) }.onFailure {
-                runCatching { context.startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) }
-            }
         }
     }
 }

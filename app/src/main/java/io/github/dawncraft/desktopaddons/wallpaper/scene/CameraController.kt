@@ -10,6 +10,7 @@ import com.google.android.filament.Camera
 import dev.romainguy.kotlin.math.Float2
 import dev.romainguy.kotlin.math.Float3
 import io.github.dawncraft.desktopaddons.wallpaper.data.CameraControlMode
+import io.github.dawncraft.desktopaddons.wallpaper.data.CameraFitMode
 import io.github.dawncraft.desktopaddons.wallpaper.data.SceneCamera
 import io.github.dawncraft.desktopaddons.wallpaper.data.WallpaperSettings
 import kotlin.math.abs
@@ -35,14 +36,20 @@ object CameraOptics {
     const val REFERENCE_PORTRAIT_ASPECT = 9.0 / 16.0
     const val BACKGROUND_PLANE_Z = -6.5f
 
-    fun computeAdaptiveVerticalFov(baseVerticalFovDeg: Double, viewportAspect: Double): Double {
+    fun computeAdaptiveVerticalFov(
+        baseVerticalFovDeg: Double,
+        viewportAspect: Double,
+        fitMode: CameraFitMode = CameraFitMode.FIT,
+    ): Double {
         val safeFov = baseVerticalFovDeg.coerceIn(20.0, 90.0)
-        val safeAspect = viewportAspect.coerceIn(0.25, 4.0)
-        if (safeAspect >= REFERENCE_PORTRAIT_ASPECT) return safeFov
-        val halfRefV = Math.toRadians(safeFov * 0.5)
-        val halfH = atan(tan(halfRefV) * REFERENCE_PORTRAIT_ASPECT)
-        val expandedHalfV = atan(tan(halfH) / safeAspect)
-        return Math.toDegrees(expandedHalfV * 2.0).coerceIn(safeFov, 110.0)
+        val ratio = REFERENCE_PORTRAIT_ASPECT / viewportAspect.coerceIn(0.25, 4.0)
+        val factor = when (fitMode) {
+            CameraFitMode.FIT -> maxOf(1.0, ratio)
+            CameraFitMode.COVER -> minOf(1.0, ratio)
+        }
+        if (factor == 1.0) return safeFov
+        val halfFov = Math.toRadians(safeFov * 0.5)
+        return Math.toDegrees(atan(tan(halfFov) * factor) * 2.0).coerceAtMost(110.0)
     }
 
     fun computeBackgroundPlaneSize(

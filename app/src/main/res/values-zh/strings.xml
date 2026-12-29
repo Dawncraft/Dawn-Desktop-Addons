@@ -91,6 +91,20 @@
     <string name="fragment_wallpaper_editor">场景编辑</string>
     <string name="wallpaper_apply">设为壁纸</string>
     <string name="wallpaper_applied">已设为壁纸</string>
+    <string name="wallpaper_restricted">当前用户无法更改系统壁纸</string>
+    <string name="wallpaper_permission_title">需要动态壁纸权限</string>
+    <string name="wallpaper_permission_service">动态壁纸服务</string>
+    <string name="wallpaper_permission_xiaomi">在「动态壁纸服务」中找到「%1$s」，\n选择「始终允许」后返回继续预览。</string>
+    <string name="wallpaper_permission_settings">前往设置</string>
+    <string name="wallpaper_preview_unavailable">未能打开壁纸预览</string>
+    <string name="wallpaper_preview_help_message">请检查应用的动态壁纸权限，\n或在系统壁纸列表中选择「%1$s」。</string>
+    <string name="wallpaper_permission_check">检查应用权限</string>
+    <string name="wallpaper_open_chooser">打开系统壁纸列表</string>
+    <string name="wallpaper_retry_title">重新打开壁纸预览？</string>
+    <string name="wallpaper_retry_message">暂时无法确认权限状态。\n如果已允许动态壁纸服务，请重试。</string>
+    <string name="wallpaper_retry">重试</string>
+    <string name="wallpaper_chooser_unavailable">无法打开系统壁纸列表</string>
+    <string name="wallpaper_settings_unavailable">无法打开系统设置</string>
     <string name="wallpaper_in_use">使用中</string>
     <string name="wallpaper_type_live2d">Live2D</string>
     <string name="wallpaper_type_3d">3D</string>
@@ -165,12 +179,11 @@
     <string name="wallpaper_mode_scale">缩放</string>
     <string name="wallpaper_mode_camera">视角</string>
     <string name="wallpaper_reset_camera">复位视角</string>
-    <string name="wallpaper_toggle_orientation">切换横竖屏比例</string>
+    <string name="wallpaper_toggle_orientation">切换预览方向</string>
     <string name="wallpaper_preview">预览</string>
     <string name="wallpaper_exit_preview">退出预览</string>
     <string name="wallpaper_env_background">背景</string>
     <string name="wallpaper_env_lighting">光照</string>
-    <string name="wallpaper_env_canvas">画布</string>
     <string name="wallpaper_env_script">脚本</string>
     <string name="wallpaper_script_edit">编辑脚本</string>
     <string name="wallpaper_script_clear">清空</string>
@@ -178,11 +191,11 @@
     <string name="wallpaper_script_running">运行中</string>
     <string name="wallpaper_script_empty">未编写脚本</string>
     <string name="wallpaper_script_error">脚本异常</string>
-    <string name="wallpaper_script_hint">支持钩子: onInit(scene) / onUpdate(dt, time) / onTouch(action, nx, ny, dx, dy) / onScroll(x)</string>
-    <string name="wallpaper_orientation">预览方向</string>
-    <string name="wallpaper_portrait">竖屏</string>
-    <string name="wallpaper_landscape">横屏</string>
+    <string name="wallpaper_script_hint">支持钩子: onInit(scene) / onResize(width, height) / onUpdate(dt, time) / onTouch(action, nx, ny, dx, dy) / onScroll(x)</string>
     <string name="wallpaper_camera">镜头</string>
+    <string name="wallpaper_camera_framing">取景方式</string>
+    <string name="wallpaper_camera_fit">完整显示</string>
+    <string name="wallpaper_camera_cover">裁切铺满</string>
     <string name="wallpaper_distance">距离</string>
     <string name="wallpaper_camera_fixed">固定</string>
     <string name="wallpaper_camera_pan">平移</string>
@@ -225,6 +238,12 @@
     <string name="widget_loading">加载中...</string>
 
     <string name="fragment_sentence">句子列表</string>
+    <string-array name="pull_to_refresh_texts">
+        <item>下拉刷新</item>
+        <item>松开刷新</item>
+        <item>正在刷新...</item>
+        <item>刷新完成</item>
+    </string-array>
     <string name="get_sentences_failed">加载句子失败，请重试</string>
     <string name="no_more_sentences">没有更多句子啦</string>
     <string name="sentence_detail">显示句子详情 #%d</string>

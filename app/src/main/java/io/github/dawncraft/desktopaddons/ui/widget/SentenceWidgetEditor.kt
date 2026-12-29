@@ -15,13 +15,13 @@ import androidx.compose.ui.unit.dp
 import io.github.dawncraft.desktopaddons.R
 import io.github.dawncraft.desktopaddons.api.SentenceApi
 import io.github.dawncraft.desktopaddons.data.Sentence
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnDropdownPreference
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
 import io.github.dawncraft.desktopaddons.util.toast
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Link
-import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 
 @Composable
 fun SentenceWidgetEditorContent(
@@ -50,7 +50,7 @@ fun SentenceWidgetEditorContent(
         )
 
         val dropdown: @Composable () -> Unit = {
-            WindowDropdownPreference(
+            DawnDropdownPreference(
                 items = sources,
                 selectedIndex = source.ordinal,
                 title = stringResource(R.string.sentence_source),
@@ -62,14 +62,14 @@ fun SentenceWidgetEditorContent(
         }
 
         if (wrapInCards) {
-            Card(modifier = Modifier.fillMaxWidth()) { dropdown() }
+            DawnCard(modifier = Modifier.fillMaxWidth()) { dropdown() }
         } else {
             dropdown()
         }
 
         if (source == Sentence.Source.Dawncraft) {
             val sidField: @Composable () -> Unit = {
-                TextField(
+                DawnTextField(
                     value = sid,
                     onValueChange = onSidChange,
                     label = stringResource(R.string.sentence_number_hint),
@@ -78,7 +78,7 @@ fun SentenceWidgetEditorContent(
                 )
             }
             if (wrapInCards) {
-                Card(
+                DawnCard(
                     modifier = Modifier.fillMaxWidth(),
                     insideMargin = PaddingValues(14.dp),
                 ) { sidField() }

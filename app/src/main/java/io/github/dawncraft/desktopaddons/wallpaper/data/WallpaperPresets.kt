@@ -54,7 +54,13 @@ internal object WallpaperPresets {
             name = "镭光",
             isPreset = true,
             background = SceneBackground.SolidColor(0xFF0A0620L),
-            camera = SceneCamera(distance = 2.65f, fov = 45f, mode = CameraControlMode.FIXED, scrollRange = 0.08f),
+            camera = SceneCamera(
+                distance = 2.65f,
+                fov = 45f,
+                mode = CameraControlMode.FIXED,
+                scrollRange = 0.08f,
+                fitMode = CameraFitMode.COVER,
+            ),
             items = listOf(
                 phaseBeam.copy(
                     id = "item_phase_beam",
@@ -68,7 +74,13 @@ internal object WallpaperPresets {
             name = "早安",
             isPreset = true,
             background = SceneBackground.SolidColor(0xFF1A2E05L),
-            camera = SceneCamera(distance = 2.65f, fov = 45f, mode = CameraControlMode.FIXED, scrollRange = 0.08f),
+            camera = SceneCamera(
+                distance = 2.65f,
+                fov = 43.99f,
+                mode = CameraControlMode.FIXED,
+                scrollRange = 0.08f,
+                fitMode = CameraFitMode.COVER,
+            ),
             items = listOf(
                 goodMorning.copy(
                     id = "item_good_morning",

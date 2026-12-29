@@ -27,7 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,28 +37,27 @@ import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.R
 import io.github.dawncraft.desktopaddons.appwidget.SentenceAppWidget
 import io.github.dawncraft.desktopaddons.data.Sentence
+import io.github.dawncraft.desktopaddons.ui.component.DawnCard
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialog
+import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
 import io.github.dawncraft.desktopaddons.ui.component.DawnFloatingActionButton
+import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
+import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.util.copyToClipboard
 import io.github.dawncraft.desktopaddons.util.toast
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun SentenceScreen(
@@ -67,6 +68,7 @@ fun SentenceScreen(
     val state by viewModel.uiState.collectAsState()
     val listState = rememberLazyListState()
     val canPin = SentenceAppWidget.isPinSupported(context)
+    val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
 
     var selectedSentence by remember { mutableStateOf<Sentence?>(null) }
@@ -101,14 +103,9 @@ fun SentenceScreen(
             DawnTopAppBar(
                 title = stringResource(R.string.fragment_sentence),
                 backdrop = backdrop,
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 12.dp),
-                    ) {
-                        Symbol(symbol = MiuixIcons.Symbol.Back, contentDescription = null)
-                    }
-                },
+                scrollBehavior = scrollBehavior,
+                isContentScrolled = listState.canScrollBackward,
+                onBack = onBack,
             )
         },
         floatingActionButton = {
@@ -136,14 +133,17 @@ fun SentenceScreen(
         PullToRefresh(
             isRefreshing = state.isRefreshing,
             onRefresh = { viewModel.refresh() },
+            refreshTexts = stringArrayResource(R.array.pull_to_refresh_texts).toList(),
             contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier),
+                .screenBackdrop(backdrop),
         ) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding() + 8.dp,
                     bottom = innerPadding.calculateBottomPadding() + 88.dp,
@@ -153,7 +153,7 @@ fun SentenceScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
             items(state.sentences, key = { it.id }) { sentence ->
-                Card(
+                DawnCard(
                     modifier = Modifier.fillMaxWidth(),
                     insideMargin = PaddingValues(16.dp),
                     pressFeedbackType = PressFeedbackType.Sink,
@@ -204,7 +204,7 @@ fun SentenceScreen(
         }
 
         val detail = selectedSentence
-        WindowDialog(
+        DawnDialog(
             show = showDetailDialog && detail != null,
             title = detail?.let { stringResource(R.string.sentence_detail, it.id) },
             onDismissRequest = { showDetailDialog = false },
@@ -250,7 +250,7 @@ fun SentenceScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(android.R.string.copy),
                         insideMargin = buttonPadding,
                         onClick = {
@@ -268,7 +268,7 @@ fun SentenceScreen(
                         modifier = Modifier.weight(1f),
                     )
                     if (canPin) {
-                        TextButton(
+                        DawnDialogButton(
                             text = stringResource(R.string.sentence_pin_short),
                             insideMargin = buttonPadding,
                             onClick = {
@@ -280,37 +280,37 @@ fun SentenceScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(android.R.string.ok),
                         insideMargin = buttonPadding,
                         onClick = { showDetailDialog = false },
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                        primary = true,
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
         }
 
-        WindowDialog(
+        DawnDialog(
             show = showAddDialog,
             title = stringResource(R.string.add_sentence),
             onDismissRequest = { showAddDialog = false },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextField(
+                DawnTextField(
                     value = inputSentence,
                     onValueChange = { inputSentence = it },
                     label = stringResource(R.string.sentence_hint),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextField(
+                DawnTextField(
                     value = inputAuthor,
                     onValueChange = { inputAuthor = it },
                     label = stringResource(R.string.sentence_author_hint),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                TextField(
+                DawnTextField(
                     value = inputFrom,
                     onValueChange = { inputFrom = it },
                     label = stringResource(R.string.sentence_from_hint),
@@ -324,13 +324,13 @@ fun SentenceScreen(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(android.R.string.cancel),
                         onClick = { showAddDialog = false },
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    TextButton(
+                    DawnDialogButton(
                         text = stringResource(android.R.string.ok),
                         enabled = !state.isSubmitting,
                         onClick = {
@@ -339,7 +339,7 @@ fun SentenceScreen(
                                 if (success) showAddDialog = false
                             }
                         },
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                        primary = true,
                         modifier = Modifier.weight(1f),
                     )
                 }

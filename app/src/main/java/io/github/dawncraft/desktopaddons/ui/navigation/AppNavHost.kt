@@ -23,7 +23,7 @@ private fun resolveTransition(mode: AppPageTransition): NavTransition = when (mo
 
 @Composable
 fun AppNavHost(uiSettings: UiSettings) {
-    val navController = rememberNavController(MainTabsRoute)
+    val navController = rememberNavController<AppRoute>(MainTabsRoute)
     NavDisplay(
         navController = navController,
         transition = resolveTransition(uiSettings.pageTransition),

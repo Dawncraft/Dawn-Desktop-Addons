@@ -10,7 +10,6 @@ import io.github.dawncraft.desktopaddons.AppStorage
 import io.github.dawncraft.desktopaddons.service.KeepAliveManager
 import io.github.dawncraft.desktopaddons.ui.navigation.AppNavHost
 import io.github.dawncraft.desktopaddons.ui.theme.DawnTheme
-import io.github.dawncraft.desktopaddons.wallpaper.DawnLiveWallpaper
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +25,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        DawnLiveWallpaper.endPreview(this)
         window.decorView.post { KeepAliveManager.refresh(this) }
     }
 }

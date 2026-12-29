@@ -6,17 +6,19 @@ import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.AtomicFile
 import android.view.Choreographer
 import android.view.MotionEvent
-import android.view.PixelCopy
 import android.view.Surface
-import android.view.SurfaceView
+import androidx.core.util.tryWrite
 import com.google.android.filament.Camera
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
+import com.google.android.filament.PixelBufferDescriptor
 import com.google.android.filament.Renderer
 import com.google.android.filament.Scene
 import com.google.android.filament.SwapChain
+import com.google.android.filament.Texture
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import io.github.dawncraft.desktopaddons.wallpaper.data.CameraControlMode
@@ -40,14 +42,15 @@ import io.github.sceneview.loaders.EnvironmentLoader
 import io.github.sceneview.loaders.MaterialLoader
 import io.github.sceneview.loaders.ModelLoader
 import io.github.sceneview.node.Node
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.File
-import kotlin.coroutines.resume
+import kotlinx.coroutines.withTimeoutOrNull
+import java.nio.ByteBuffer
 import kotlin.math.abs
 
 class WallpaperEngine(
@@ -130,6 +133,9 @@ class WallpaperEngine(
     }
 
     init {
+        renderer.clearOptions = Renderer.ClearOptions().apply {
+            clear = true
+        }
         view.scene = scene
         view.camera = camera
     }
@@ -182,19 +188,13 @@ class WallpaperEngine(
         if (oldScene == newScene) return
         activeScene = newScene
 
-        val aspect = currentAspect()
-        val vFov = CameraOptics.computeAdaptiveVerticalFov(newScene.camera.fov.toDouble(), aspect)
-        backgroundLayer.sync(
-            background = newScene.background,
-            lighting = newScene.lighting,
-            viewportAspect = aspect.toFloat(),
-            verticalFovDeg = vFov,
-            cameraDistance = newScene.camera.distance,
-        )
+        val cameraChanged = oldScene?.camera != newScene.camera
+        if (cameraChanged || oldScene.background != newScene.background || oldScene.lighting != newScene.lighting) {
+            applyCameraProjection()
+        }
         backgroundLayer.setPaused(!isRunning)
 
-        if (oldScene?.camera != newScene.camera) {
-            applyCameraProjection()
+        if (cameraChanged) {
             cameraStrategy.onConfigChanged(newScene.camera, settings)
             cameraStrategy.setActive(isRunning, newScene.camera, settings)
         }
@@ -350,49 +350,35 @@ class WallpaperEngine(
         )
     }
 
-    suspend fun captureThumbnail(
-        surfaceView: SurfaceView,
-        sceneId: String,
-        onBeforeCapture: () -> Unit = {},
-        onAfterCapture: () -> Unit = {},
-    ): String? {
-        if (surfaceView.width <= 0 || surfaceView.height <= 0 || !surfaceView.holder.surface.isValid) {
-            return null
-        }
-        onBeforeCapture()
-        val targetWidth = 480
-        val targetHeight = (targetWidth * surfaceView.height.toFloat() / surfaceView.width).toInt()
-            .coerceIn(240, 960)
-        val bitmap = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
-        val copyResult = try {
-            repeat(3) { awaitNextChoreographerFrame() }
-            suspendCancellableCoroutine { cont ->
-                val handler = Handler(Looper.getMainLooper())
-                runCatching {
-                    PixelCopy.request(surfaceView, bitmap, { res ->
-                        if (cont.isActive) cont.resume(res)
-                    }, handler)
-                }.onFailure {
-                    if (cont.isActive) cont.resume(PixelCopy.ERROR_UNKNOWN)
-                }
+    suspend fun captureThumbnail(sceneId: String, excludedNode: Node): String? {
+        if (viewportWidth <= 1 || viewportHeight <= 1) return null
+        val width = 480
+        val height = (width * viewportHeight.toFloat() / viewportWidth).toInt().coerceIn(240, 960)
+        val pixels = ByteBuffer.allocateDirect(width * height * 4)
+        val ready = CompletableDeferred<Unit>()
+        val buffer = PixelBufferDescriptor(pixels, Texture.Format.RGBA, Texture.Type.UBYTE)
+        buffer.setCallback(Handler(Looper.getMainLooper())) { ready.complete(Unit) }
+        withTimeoutOrNull(1500L) {
+            while (isRunning && swapChain != null) {
+                val rendered = runCatching { renderThumbnail(width, height, excludedNode, buffer) }.getOrNull() ?: break
+                if (rendered) return@withTimeoutOrNull ready.await()
+                awaitFrame()
             }
-        } finally {
-            onAfterCapture()
-        }
-        if (copyResult != PixelCopy.SUCCESS) {
-            bitmap.recycle()
-            return null
-        }
+            null
+        } ?: return null
+
         return withContext(Dispatchers.IO) {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             runCatching {
-                val outFile: File = WallpaperAssetImporter.thumbnailFile(context, sceneId)
+                bitmap.copyPixelsFromBuffer(pixels)
+                val outFile = WallpaperAssetImporter.thumbnailFile(context, sceneId)
                 val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     Bitmap.CompressFormat.WEBP_LOSSY
                 } else {
                     @Suppress("DEPRECATION")
                     Bitmap.CompressFormat.WEBP
                 }
-                outFile.outputStream().use { bitmap.compress(format, 85, it) }
+                AtomicFile(outFile).tryWrite { check(bitmap.compress(format, 85, it)) }
                 outFile.absolutePath
             }.getOrNull().also {
                 bitmap.recycle()
@@ -400,12 +386,27 @@ class WallpaperEngine(
         }
     }
 
-    private suspend fun awaitNextChoreographerFrame() = suspendCancellableCoroutine { cont ->
-        val cb = Choreographer.FrameCallback {
-            if (cont.isActive) cont.resume(Unit)
+    private fun renderThumbnail(width: Int, height: Int, excludedNode: Node, buffer: PixelBufferDescriptor): Boolean {
+        if (!renderer.shouldRenderFrame()) return false
+        val target = engine.createSwapChain(width, height, SwapChain.CONFIG_READABLE)
+        val viewport = view.viewport
+        val visible = excludedNode.isVisible
+        try {
+            if (!renderer.beginFrame(target)) return false
+            try {
+                excludedNode.isVisible = false
+                view.viewport = Viewport(0, 0, width, height)
+                renderer.render(view)
+                renderer.readPixels(0, 0, width, height, buffer)
+            } finally {
+                renderer.endFrame()
+            }
+            return true
+        } finally {
+            view.viewport = viewport
+            excludedNode.isVisible = visible
+            engine.destroySwapChain(target)
         }
-        Choreographer.getInstance().postFrameCallback(cb)
-        cont.invokeOnCancellation { Choreographer.getInstance().removeFrameCallback(cb) }
     }
 
     private fun currentAspect(): Double =
@@ -415,10 +416,17 @@ class WallpaperEngine(
 
     private fun applyCameraProjection() {
         val curScene = activeScene ?: return
+        val config = curScene.camera
         val aspect = currentAspect()
-        val vFov = CameraOptics.computeAdaptiveVerticalFov(curScene.camera.fov.toDouble(), aspect)
+        val vFov = CameraOptics.computeAdaptiveVerticalFov(config.fov.toDouble(), aspect, config.fitMode)
         camera.setProjection(vFov, aspect, 0.1, 100.0, Camera.Fov.VERTICAL)
-        backgroundLayer.updateScale(aspect.toFloat(), vFov, curScene.camera.distance)
+        backgroundLayer.sync(
+            background = curScene.background,
+            lighting = curScene.lighting,
+            viewportAspect = aspect.toFloat(),
+            verticalFovDeg = vFov,
+            cameraDistance = config.distance,
+        )
     }
 
     private fun syncElements(newScene: WallpaperScene) {
@@ -479,7 +487,7 @@ class WallpaperEngine(
         }
 
         scriptHost?.let { host ->
-            host.dispatchFrame(dtSec)
+            host.dispatchFrame(dtSec, viewportWidth, viewportHeight)
             host.drainCommands { cmd -> elements[cmd.itemId]?.applyCommand(cmd) }
         }
 

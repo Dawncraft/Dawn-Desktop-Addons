@@ -1,4 +1,5 @@
 import io.github.dawncraft.desktopaddons.wallpaper.data.CameraControlMode
+import io.github.dawncraft.desktopaddons.wallpaper.data.CameraFitMode
 import io.github.dawncraft.desktopaddons.wallpaper.data.SceneCamera
 import io.github.dawncraft.desktopaddons.wallpaper.scene.CameraOptics
 import org.junit.Assert.assertEquals
@@ -93,6 +94,27 @@ class CameraOpticsTest {
         val refHalfH = tan(Math.toRadians(baseFov * 0.5)) * (9.0 / 16.0)
         val tallHalfH = tan(Math.toRadians(tallVFov * 0.5)) * tallAspect
         assertEquals(refHalfH, tallHalfH, 1e-4)
+    }
+
+    @Test
+    fun coverCropsTheReferenceFrameWithoutExpandingEitherAxis() {
+        val baseFov = 45.0
+        val referenceAspect = 9.0 / 16.0
+        val refHalfH = tan(Math.toRadians(baseFov * 0.5)) * referenceAspect
+        for (aspect in listOf(9.0 / 21.0, 9.0 / 20.0, referenceAspect)) {
+            assertEquals(baseFov, CameraOptics.computeAdaptiveVerticalFov(baseFov, aspect, CameraFitMode.COVER), 1e-5)
+        }
+        for (aspect in listOf(3.0 / 4.0, 16.0 / 9.0, 20.0 / 9.0)) {
+            val fov = CameraOptics.computeAdaptiveVerticalFov(baseFov, aspect, CameraFitMode.COVER)
+            assertEquals(refHalfH, tan(Math.toRadians(fov * 0.5)) * aspect, 1e-5)
+        }
+    }
+
+    @Test
+    fun coverClampsInputsButAllowsNarrowVerticalFovOnWideScreens() {
+        val extreme = CameraOptics.computeAdaptiveVerticalFov(1.0, 50.0, CameraFitMode.COVER)
+        assertEquals(CameraOptics.computeAdaptiveVerticalFov(20.0, 4.0, CameraFitMode.COVER), extreme, 1e-5)
+        assertTrue(extreme > 0.0 && extreme < 20.0)
     }
 
     @Test
