@@ -35,6 +35,7 @@ import io.github.dawncraft.desktopaddons.api.UserApi
 import io.github.dawncraft.desktopaddons.ui.component.DawnCard
 import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
+import io.github.dawncraft.desktopaddons.ui.component.adaptiveHorizontalPadding
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
 import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.util.openUrl
@@ -94,7 +95,7 @@ fun LoginScreen(
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .verticalScroll(scrollState)
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = adaptiveHorizontalPadding(480.dp, 16.dp), vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             DawnCard(

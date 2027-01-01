@@ -38,7 +38,7 @@ internal fun DawnNavigationBar(
             selectedIndex = selectedIndex,
             onSelect = onSelect,
             backdrop = backdrop,
-            modifier = modifier.padding(horizontal = 24.dp),
+            modifier = modifier.padding(horizontal = adaptiveHorizontalPadding(420.dp, 24.dp)),
         )
         else -> FloatingNavigationBar(modifier = modifier, cornerRadius = 32.dp) {
             items.forEachIndexed { index, item ->

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -48,6 +47,7 @@ import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopBarIconButton
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
+import io.github.dawncraft.desktopaddons.ui.component.adaptiveHorizontalPadding
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
 import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.wallpaper.data.AssetKind
@@ -124,7 +124,9 @@ fun AssetLibraryScreen(
                         onSelect = { selectedTab = it },
                         backdrop = backdrop,
                         isContentScrolled = scrolled,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = adaptiveHorizontalPadding(420.dp), vertical = 8.dp),
                     )
                 },
             )
@@ -138,7 +140,7 @@ fun AssetLibraryScreen(
         ) {
             if (selectedTab == 0) {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = wallpaperGridCells(),
                     state = gridState,
                     modifier = Modifier
                         .fillMaxSize()
@@ -152,14 +154,14 @@ fun AssetLibraryScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    item(span = { GridItemSpan(2) }) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         SmallTitle(
                             text = stringResource(R.string.wallpaper_type_live2d),
                             insideMargin = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
                         )
                     }
                     if (localLive2d.isEmpty()) {
-                        item(span = { GridItemSpan(2) }) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             EmptyAssetCard()
                         }
                     }
@@ -176,7 +178,7 @@ fun AssetLibraryScreen(
                         )
                     }
 
-                    item(span = { GridItemSpan(2) }) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         SmallTitle(
                             text = stringResource(R.string.wallpaper_assets_3d_models),
                             insideMargin = PaddingValues(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
@@ -204,14 +206,14 @@ fun AssetLibraryScreen(
                         )
                     }
 
-                    item(span = { GridItemSpan(2) }) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         SmallTitle(
                             text = stringResource(R.string.wallpaper_assets_images),
                             insideMargin = PaddingValues(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
                         )
                     }
                     if (localImages.isEmpty()) {
-                        item(span = { GridItemSpan(2) }) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             EmptyAssetCard()
                         }
                     } else {
@@ -229,14 +231,14 @@ fun AssetLibraryScreen(
                         }
                     }
 
-                    item(span = { GridItemSpan(2) }) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         SmallTitle(
                             text = stringResource(R.string.wallpaper_assets_videos),
                             insideMargin = PaddingValues(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
                         )
                     }
                     if (localVideos.isEmpty()) {
-                        item(span = { GridItemSpan(2) }) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
                             EmptyAssetCard()
                         }
                     } else {

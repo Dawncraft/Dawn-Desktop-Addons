@@ -5,26 +5,33 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +39,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +59,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -148,6 +158,7 @@ fun StudioBottomDeck(
     onDeleteImportedAsset: (ImportedAsset) -> Unit,
     onOpenAssetLibrary: () -> Unit,
     isSidePanel: Boolean = false,
+    isTablet: Boolean = false,
 ) {
     val mode = session.dockMode
     val containerModifier = if (isSidePanel) {
@@ -167,10 +178,10 @@ fun StudioBottomDeck(
     if (isSidePanel && mode == null) {
         Column(
             modifier = containerModifier.padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.SpaceEvenly,
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            DockTabs(mode = null, compact = true, onToggle = session::toggleDock)
+            DockTabs(mode = null, compact = true, mergeLayers = isTablet, onToggle = session::toggleDock)
         }
         return
     }
@@ -195,11 +206,15 @@ fun StudioBottomDeck(
                         session = session,
                         importedAssets = importedAssets,
                         assetPickers = assetPickers,
+                        compact = isSidePanel,
                         onDeleteImportedAsset = onDeleteImportedAsset,
                         onOpenAssetLibrary = onOpenAssetLibrary,
                     )
-                    EditorDockMode.LAYERS -> StudioLayersPanel(session = session)
-                    EditorDockMode.ADJUST -> StudioInspectorPanel(session = session, compact = isSidePanel)
+                    EditorDockMode.LAYERS, EditorDockMode.ADJUST -> when {
+                        isTablet -> StudioLayersInspectorPanel(session = session)
+                        mode == EditorDockMode.LAYERS -> StudioLayersPanel(session = session)
+                        else -> StudioInspectorPanel(session = session, compact = isSidePanel)
+                    }
                     EditorDockMode.ENVIRONMENT -> StudioEnvironmentPanel(
                         session = session,
                         importedImages = importedAssets.filter { it.kind == AssetKind.IMAGE_2D },
@@ -221,7 +236,7 @@ fun StudioBottomDeck(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DockTabs(mode = mode, compact = isSidePanel, onToggle = session::toggleDock)
+            DockTabs(mode = mode, compact = isSidePanel, mergeLayers = isTablet, onToggle = session::toggleDock)
         }
     }
 }
@@ -230,8 +245,13 @@ fun StudioBottomDeck(
 private fun DockTabs(
     mode: EditorDockMode?,
     compact: Boolean,
+    mergeLayers: Boolean,
     onToggle: (EditorDockMode) -> Unit,
 ) {
+    val layersLabel = stringResource(R.string.wallpaper_layers)
+    val inspectorLabel = stringResource(R.string.wallpaper_inspector)
+    val inspectorMode = if (mergeLayers && mode == EditorDockMode.LAYERS) EditorDockMode.LAYERS else EditorDockMode.ADJUST
+
     DockModeTab(
         symbol = MiuixIcons.Symbol.Add,
         label = stringResource(R.string.wallpaper_add_asset),
@@ -239,19 +259,21 @@ private fun DockTabs(
         compact = compact,
         onClick = { onToggle(EditorDockMode.ASSETS) },
     )
-    DockModeTab(
-        symbol = MiuixIcons.Symbol.ListView,
-        label = stringResource(R.string.wallpaper_layers),
-        selected = mode == EditorDockMode.LAYERS,
-        compact = compact,
-        onClick = { onToggle(EditorDockMode.LAYERS) },
-    )
+    if (!mergeLayers) {
+        DockModeTab(
+            symbol = MiuixIcons.Symbol.ListView,
+            label = layersLabel,
+            selected = mode == EditorDockMode.LAYERS,
+            compact = compact,
+            onClick = { onToggle(EditorDockMode.LAYERS) },
+        )
+    }
     DockModeTab(
         symbol = MiuixIcons.Symbol.Tune,
-        label = stringResource(R.string.wallpaper_inspector),
-        selected = mode == EditorDockMode.ADJUST,
+        label = if (mergeLayers) "$layersLabel/$inspectorLabel" else inspectorLabel,
+        selected = mode == inspectorMode,
         compact = compact,
-        onClick = { onToggle(EditorDockMode.ADJUST) },
+        onClick = { onToggle(inspectorMode) },
     )
     DockModeTab(
         imageVector = EditorIcons.Environment,
@@ -292,6 +314,7 @@ private fun DockModeTab(
             lineHeight = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = tint,
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(3.dp))
         Box(
@@ -309,6 +332,7 @@ private fun StudioAssetsPanel(
     session: EditorSession,
     importedAssets: List<ImportedAsset>,
     assetPickers: AssetImportLaunchers,
+    compact: Boolean = false,
     onDeleteImportedAsset: (ImportedAsset) -> Unit,
     onOpenAssetLibrary: () -> Unit,
 ) {
@@ -321,7 +345,7 @@ private fun StudioAssetsPanel(
 
     Column(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = if (compact) Arrangement.spacedBy(12.dp) else Arrangement.SpaceBetween,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -351,16 +375,17 @@ private fun StudioAssetsPanel(
             )
         }
 
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        AdaptiveThumbGrid(
+            vertical = compact,
+            minCellWidth = 72.dp,
+            rowHeight = 98.dp,
+            spacing = 10.dp,
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 10.dp),
         ) {
             item {
                 Column(
                     modifier = Modifier
-                        .size(width = 72.dp, height = 88.dp)
+                        .aspectRatio(72f / 88f)
                         .clip(RoundedCornerShape(14.dp))
                         .background(StudioCardBg)
                         .border(1.dp, StudioAccent.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
@@ -444,7 +469,7 @@ private fun AssetThumbTile(
 ) {
     Column(
         modifier = Modifier
-            .width(72.dp)
+            .aspectRatio(72f / 88f)
             .clip(RoundedCornerShape(14.dp))
             .background(StudioCardBg)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
@@ -453,7 +478,8 @@ private fun AssetThumbTile(
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .fillMaxWidth()
+                .weight(1f)
                 .clip(RoundedCornerShape(10.dp))
                 .background(StudioCardActive),
             contentAlignment = Alignment.Center,
@@ -487,7 +513,88 @@ private fun AssetThumbTile(
 }
 
 @Composable
-private fun StudioLayersPanel(session: EditorSession) {
+private fun AdaptiveThumbGrid(
+    vertical: Boolean,
+    minCellWidth: Dp,
+    rowHeight: Dp,
+    spacing: Dp,
+    contentPadding: PaddingValues,
+    content: LazyGridScope.() -> Unit,
+) {
+    val arrangement = Arrangement.spacedBy(spacing)
+    if (vertical) {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minCellWidth),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = contentPadding,
+            horizontalArrangement = arrangement,
+            verticalArrangement = arrangement,
+            content = content,
+        )
+    } else {
+        LazyHorizontalGrid(
+            rows = GridCells.Fixed(1),
+            modifier = Modifier.fillMaxWidth().height(rowHeight),
+            contentPadding = contentPadding,
+            horizontalArrangement = arrangement,
+            verticalArrangement = arrangement,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun AdaptiveChipRow(
+    wrap: Boolean,
+    spacing: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val arrangement = Arrangement.spacedBy(spacing)
+    if (wrap) {
+        FlowRow(
+            modifier = modifier,
+            horizontalArrangement = arrangement,
+            verticalArrangement = arrangement,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            content()
+        }
+    } else {
+        Row(
+            modifier = modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = arrangement,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun StudioLayersInspectorPanel(session: EditorSession) {
+    if (session.scene.items.isEmpty()) {
+        StudioLayersPanel(session = session)
+        return
+    }
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        StudioLayersPanel(
+            session = session,
+            modifier = Modifier.fillMaxWidth().heightIn(max = 232.dp),
+        )
+        HorizontalDivider(thickness = 0.5.dp, color = StudioDivider)
+        StudioInspectorPanel(session = session, compact = true)
+    }
+}
+
+@Composable
+private fun StudioLayersPanel(
+    session: EditorSession,
+    modifier: Modifier = Modifier.fillMaxSize(),
+) {
     val items = session.scene.items
     if (items.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -503,9 +610,16 @@ private fun StudioLayersPanel(session: EditorSession) {
         latestSession.reorderItems(from.index, to.index)
     }
 
+    LaunchedEffect(session.selectedItemId) {
+        val index = sorted.indexOfFirst { it.id == session.selectedItemId }
+        if (index >= 0 && lazyListState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+            lazyListState.animateScrollToItem(index)
+        }
+    }
+
     LazyColumn(
         state = lazyListState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -691,32 +805,6 @@ private fun StudioInspectorPanel(
 
         when (item) {
             is Live2DItem -> {
-                if (item.motionFiles.isNotEmpty()) {
-                    ParamSectionHeader(stringResource(R.string.wallpaper_motion))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(item.motionFiles.indices.toList()) { idx ->
-                            StudioPillChip(
-                                text = formatLive2DFileName(item.motionFiles[idx]),
-                                selected = item.activeMotionIndex == idx,
-                                onClick = { session.updateItem(item.copy(activeMotionIndex = idx), true) },
-                            )
-                        }
-                    }
-                }
-                if (item.expressionFiles.isNotEmpty()) {
-                    ParamSectionHeader(stringResource(R.string.wallpaper_expression))
-                    val entries = listOf(-1 to stringResource(R.string.wallpaper_expression_none)) +
-                        item.expressionFiles.mapIndexed { idx, p -> idx to formatLive2DFileName(p) }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(entries) { (idx, label) ->
-                            StudioPillChip(
-                                text = label,
-                                selected = item.activeExpressionIndex == idx,
-                                onClick = { session.updateItem(item.copy(activeExpressionIndex = idx), true) },
-                            )
-                        }
-                    }
-                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StudioPillChip(
                         text = stringResource(R.string.wallpaper_physics),
@@ -733,6 +821,32 @@ private fun StudioInspectorPanel(
                         selected = item.tapRandomMotion,
                         onClick = { session.updateItem(item.copy(tapRandomMotion = !item.tapRandomMotion), true) },
                     )
+                }
+                if (item.motionFiles.isNotEmpty()) {
+                    ParamSectionHeader(stringResource(R.string.wallpaper_motion))
+                    AdaptiveChipRow(wrap = compact, spacing = 6.dp) {
+                        item.motionFiles.forEachIndexed { idx, path ->
+                            StudioPillChip(
+                                text = formatLive2DFileName(path),
+                                selected = item.activeMotionIndex == idx,
+                                onClick = { session.updateItem(item.copy(activeMotionIndex = idx), true) },
+                            )
+                        }
+                    }
+                }
+                if (item.expressionFiles.isNotEmpty()) {
+                    ParamSectionHeader(stringResource(R.string.wallpaper_expression))
+                    val entries = listOf(-1 to stringResource(R.string.wallpaper_expression_none)) +
+                        item.expressionFiles.mapIndexed { idx, p -> idx to formatLive2DFileName(p) }
+                    AdaptiveChipRow(wrap = compact, spacing = 6.dp) {
+                        entries.forEach { (idx, label) ->
+                            StudioPillChip(
+                                text = label,
+                                selected = item.activeExpressionIndex == idx,
+                                onClick = { session.updateItem(item.copy(activeExpressionIndex = idx), true) },
+                            )
+                        }
+                    }
                 }
             }
             is Model3DItem -> {
@@ -932,12 +1046,8 @@ private fun StudioEnvironmentPanel(
                                 )
                                 Text(text = hex, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = StudioTextPrimary)
                             }
-                            LazyRow(
-                                modifier = Modifier.weight(1f),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                items(PresetSolidColors) { argb ->
+                            AdaptiveChipRow(wrap = compact, spacing = 8.dp, modifier = Modifier.weight(1f)) {
+                                PresetSolidColors.forEach { argb ->
                                     Box(
                                         modifier = Modifier
                                             .size(28.dp)
@@ -982,21 +1092,25 @@ private fun StudioEnvironmentPanel(
                                     onClick = { colorTarget = ColorPickTarget.BG_GRADIENT_BOTTOM },
                                 )
                             }
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            val presetShape = if (compact) RoundedCornerShape(10.dp) else CircleShape
+                            AdaptiveThumbGrid(
+                                vertical = compact,
+                                minCellWidth = 54.dp,
+                                rowHeight = 38.dp,
+                                spacing = 8.dp,
+                                contentPadding = PaddingValues(bottom = 10.dp),
                             ) {
                                 items(PresetGradients) { (top, bottom) ->
                                     val selected = background.topColorArgb == top && background.bottomColorArgb == bottom
                                     Box(
                                         modifier = Modifier
-                                            .size(28.dp)
-                                            .clip(CircleShape)
+                                            .aspectRatio(1f)
+                                            .clip(presetShape)
                                             .background(Brush.verticalGradient(listOf(Color(top), Color(bottom))))
                                             .border(
                                                 width = if (selected) 2.dp else 1.dp,
                                                 color = if (selected) StudioAccent else Color.White.copy(alpha = 0.2f),
-                                                shape = CircleShape,
+                                                shape = presetShape,
                                             )
                                             .clickable { session.updateBackground(SceneBackground.Gradient(top, bottom), true) },
                                     )
@@ -1034,15 +1148,18 @@ private fun StudioEnvironmentPanel(
                                 )
                             }
                         } else {
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            AdaptiveThumbGrid(
+                                vertical = compact,
+                                minCellWidth = 64.dp,
+                                rowHeight = 64.dp,
+                                spacing = 8.dp,
+                                contentPadding = PaddingValues(bottom = 10.dp),
                             ) {
                                 items(importedImages, key = { it.id }) { asset ->
                                     val selected = asset.path == activePath
                                     Box(
                                         modifier = Modifier
-                                            .size(54.dp)
+                                            .aspectRatio(1f)
                                             .clip(RoundedCornerShape(10.dp))
                                             .border(
                                                 width = if (selected) 2.dp else 1.dp,
@@ -1070,14 +1187,17 @@ private fun StudioEnvironmentPanel(
                         }
                     }
                     is SceneBackground.Video -> {
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        AdaptiveThumbGrid(
+                            vertical = compact,
+                            minCellWidth = 64.dp,
+                            rowHeight = 64.dp,
+                            spacing = 8.dp,
+                            contentPadding = PaddingValues(bottom = 10.dp),
                         ) {
                             item {
                                 Column(
                                     modifier = Modifier
-                                        .size(54.dp)
+                                        .aspectRatio(1f)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(StudioCardBg)
                                         .border(1.dp, StudioAccent.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
@@ -1099,7 +1219,7 @@ private fun StudioEnvironmentPanel(
                                 val thumb = asset.previewPath?.let(::File)?.takeIf { it.isFile }
                                 Box(
                                     modifier = Modifier
-                                        .size(54.dp)
+                                        .aspectRatio(1f)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(StudioCardBg)
                                         .border(

@@ -11,8 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -50,7 +51,7 @@ fun WidgetTabScreen(
     viewModel: WidgetViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
 
@@ -60,12 +61,13 @@ fun WidgetTabScreen(
                 title = stringResource(R.string.tab_widgets),
                 backdrop = backdrop,
                 scrollBehavior = scrollBehavior,
-                isContentScrolled = listState.canScrollBackward,
+                isContentScrolled = gridState.canScrollBackward,
             )
         },
     ) { innerPadding ->
-        LazyColumn(
-            state = listState,
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(360.dp),
+            state = gridState,
             modifier = Modifier
                 .fillMaxSize()
                 .screenBackdrop(backdrop)
@@ -76,6 +78,7 @@ fun WidgetTabScreen(
                 start = 12.dp,
                 end = 12.dp,
             ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {

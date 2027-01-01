@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -257,7 +258,7 @@ fun WallpaperScreen(
         },
     ) { innerPadding ->
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = wallpaperGridCells(),
             state = gridState,
             modifier = Modifier
                 .fillMaxSize()
@@ -288,6 +289,10 @@ fun WallpaperScreen(
         )
     }
 }
+
+@Composable
+internal fun wallpaperGridCells(): GridCells =
+    if (LocalConfiguration.current.screenWidthDp >= 600) GridCells.Adaptive(200.dp) else GridCells.Fixed(2)
 
 @Composable
 private fun SceneGridCard(

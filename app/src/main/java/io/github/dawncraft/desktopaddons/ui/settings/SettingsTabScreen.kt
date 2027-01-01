@@ -54,6 +54,7 @@ import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
 import io.github.dawncraft.desktopaddons.ui.component.DawnDropdownPreference
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
 import io.github.dawncraft.desktopaddons.ui.component.ItemIcon
+import io.github.dawncraft.desktopaddons.ui.component.adaptiveHorizontalPadding
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
 import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.ui.wallpaper.WallpaperPreferences
@@ -166,6 +167,7 @@ fun SettingsTabScreen(
     val listState = rememberLazyListState()
     val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
+    val horizontalPadding = adaptiveHorizontalPadding()
 
     Scaffold(
         topBar = {
@@ -186,8 +188,8 @@ fun SettingsTabScreen(
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 8.dp,
                 bottom = bottomPadding + 28.dp,
-                start = 12.dp,
-                end = 12.dp,
+                start = horizontalPadding,
+                end = horizontalPadding,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

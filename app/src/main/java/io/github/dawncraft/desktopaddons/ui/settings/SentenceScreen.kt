@@ -43,6 +43,7 @@ import io.github.dawncraft.desktopaddons.ui.component.DawnDialogButton
 import io.github.dawncraft.desktopaddons.ui.component.DawnFloatingActionButton
 import io.github.dawncraft.desktopaddons.ui.component.DawnTextField
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
+import io.github.dawncraft.desktopaddons.ui.component.adaptiveHorizontalPadding
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
 import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.util.copyToClipboard
@@ -70,6 +71,7 @@ fun SentenceScreen(
     val canPin = SentenceAppWidget.isPinSupported(context)
     val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
+    val horizontalPadding = adaptiveHorizontalPadding()
 
     var selectedSentence by remember { mutableStateOf<Sentence?>(null) }
     var showDetailDialog by remember { mutableStateOf(false) }
@@ -147,8 +149,8 @@ fun SentenceScreen(
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding() + 8.dp,
                     bottom = innerPadding.calculateBottomPadding() + 88.dp,
-                    start = 12.dp,
-                    end = 12.dp,
+                    start = horizontalPadding,
+                    end = horizontalPadding,
                 ),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {

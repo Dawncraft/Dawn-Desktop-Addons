@@ -26,6 +26,7 @@ import io.github.dawncraft.desktopaddons.R
 import io.github.dawncraft.desktopaddons.appwidget.SentenceAppWidget
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopAppBar
 import io.github.dawncraft.desktopaddons.ui.component.DawnTopBarIconButton
+import io.github.dawncraft.desktopaddons.ui.component.adaptiveHorizontalPadding
 import io.github.dawncraft.desktopaddons.ui.theme.rememberScreenBackdrop
 import io.github.dawncraft.desktopaddons.ui.theme.screenBackdrop
 import io.github.dawncraft.desktopaddons.util.toast
@@ -55,6 +56,7 @@ fun SentenceWidgetDetailScreen(
     val scrollState = rememberScrollState()
     val scrollBehavior = MiuixScrollBehavior()
     val backdrop = rememberScreenBackdrop()
+    val horizontalPadding = adaptiveHorizontalPadding(minPadding = 16.dp)
 
     Scaffold(
         topBar = {
@@ -79,14 +81,14 @@ fun SentenceWidgetDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .screenBackdrop(backdrop)
-                .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp)
-                .padding(horizontal = 16.dp),
+                .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp),
         ) {
             SentenceWidgetEditorContent(
                 modifier = Modifier
                     .weight(1f)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
                     .verticalScroll(scrollState)
+                    .padding(horizontal = horizontalPadding)
                     .padding(top = innerPadding.calculateTopPadding() + 12.dp, bottom = 12.dp),
                 source = state.source,
                 sid = state.sid,
@@ -118,7 +120,7 @@ fun SentenceWidgetDetailScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColorsPrimary(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
                 ) {
                     Symbol(
                         symbol = MiuixIcons.Symbol.Pin,

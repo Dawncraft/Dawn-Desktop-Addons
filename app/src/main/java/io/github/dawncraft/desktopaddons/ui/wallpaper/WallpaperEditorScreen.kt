@@ -76,6 +76,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -129,6 +130,7 @@ fun WallpaperEditorScreen(
     val importedAssets by AppStorage.importedAssetsFlow.collectAsState()
     val wallpaperSettings by AppStorage.wallpaperSettings.collectAsState()
     val isDeviceLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isTabletLandscape = isDeviceLandscape && configuration.smallestScreenWidthDp >= 600
     val windowSize = LocalWindowInfo.current.containerSize
     val shortSide = minOf(windowSize.width, windowSize.height).coerceAtLeast(1)
     val longSide = maxOf(windowSize.width, windowSize.height).coerceAtLeast(1)
@@ -339,7 +341,11 @@ fun WallpaperEditorScreen(
         AdaptiveEditorSplitLayout(
             isLandscape = isDeviceLandscape,
             cleanPreview = session.cleanPreview,
-            deckCollapsed = session.dockMode == null,
+            deckWidth = when {
+                session.dockMode == null -> 80.dp
+                isTabletLandscape -> 360.dp
+                else -> 316.dp
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
@@ -347,7 +353,14 @@ fun WallpaperEditorScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(if (session.cleanPreview) StudioBg else Color(0xFF07080B)),
+                        .background(if (session.cleanPreview) StudioBg else Color(0xFF07080B))
+                        .then(
+                            if (isDeviceLandscape && !session.cleanPreview) {
+                                Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) {
                     Box(
                         modifier = Modifier
@@ -545,6 +558,7 @@ fun WallpaperEditorScreen(
                     onDeleteImportedAsset = { WallpaperAssetImporter.deleteAsset(context, it.id) },
                     onOpenAssetLibrary = onOpenAssetLibrary,
                     isSidePanel = isDeviceLandscape,
+                    isTablet = isTabletLandscape,
                 )
             },
         )
@@ -734,7 +748,7 @@ private fun TopStudioIconButton(
 private fun AdaptiveEditorSplitLayout(
     isLandscape: Boolean,
     cleanPreview: Boolean,
-    deckCollapsed: Boolean,
+    deckWidth: Dp,
     modifier: Modifier = Modifier,
     stage: @Composable () -> Unit,
     deck: @Composable () -> Unit,
@@ -759,14 +773,10 @@ private fun AdaptiveEditorSplitLayout(
                 stagePlaceable.placeRelative(0, 0)
             }
         } else if (isLandscape) {
-            val deckWidth = if (deckCollapsed) {
-                64.dp.roundToPx()
-            } else {
-                minOf(316.dp.roundToPx(), (constraints.maxWidth * 0.45f).roundToInt())
-            }
-            val stageWidth = (constraints.maxWidth - deckWidth).coerceAtLeast(1)
+            val deckWidthPx = minOf(deckWidth.roundToPx(), (constraints.maxWidth * 0.45f).roundToInt())
+            val stageWidth = (constraints.maxWidth - deckWidthPx).coerceAtLeast(1)
             val deckPlaceable = deckMeasurable.measure(
-                Constraints.fixed(deckWidth, constraints.maxHeight),
+                Constraints.fixed(deckWidthPx, constraints.maxHeight),
             )
             val stagePlaceable = stageMeasurable.measure(
                 Constraints.fixed(stageWidth, constraints.maxHeight),
